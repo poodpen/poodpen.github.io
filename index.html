@@ -43,6 +43,7 @@ nav.tabs button .ic{font-size:24px;line-height:1.2}
 .rrow.me{background:color-mix(in srgb,var(--amber) 22%,transparent);border-radius:12px}
 .rrow .rk{width:34px;text-align:center;font-size:22px}.rrow .rav{font-size:26px;width:36px;text-align:center}.rrow .nm{font-weight:700}
 .rrow .xp{display:flex;flex-direction:column;align-items:flex-end}
+.node .lbl .soon{font-size:11px;font-weight:600;color:var(--mute);opacity:.8}
 nav.tabs button.on{color:var(--green);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
 .hero{background:linear-gradient(135deg,#1f9d6b,#33b980);color:#fff;border:0}
@@ -887,7 +888,7 @@ function viewLessons(){
          ${isCur?`<div class="start-tip">START</div>`:""}
          <button class="node ${cls}" style="--c:${UNIT_COL[mi%5]}" ${L?`onclick="openLesson(${d})"`:`onclick="toast('🔒 ${OUTLINE[d]} · เร็ว ๆ นี้')"`}>
            ${done?icon("star"):!L?icon("lock"):d}${done&&done.score===done.total?`<span class="st">👑</span>`:""}
-           <span class="lbl">${L?L.title.th:("วันที่ "+d)}</span></button></div>`; }).join("")}</div>`).join("")}
+           <span class="lbl">${L?L.title.th:`${OUTLINE[d]||("วันที่ "+d)}`}</span></button></div>`; }).join("")}</div>`).join("")}
    <div style="height:20px"></div>`;
 }
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
