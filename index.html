@@ -449,8 +449,12 @@ header.top .title b{color:var(--brand)}
 <body>
 <div id="app"></div>
 <script src="config.js?v=8"></script>
-<script src="data.js?v=8"></script>
-<script src="fe.js?v=8"></script>
+<script src="data.js?v=9"></script>
+<script src="lessons-m1.js?v=9"></script>
+<script src="lessons-m2.js?v=9"></script>
+<script src="lessons-m3.js?v=9"></script>
+<script src="lessons-m4.js?v=9"></script>
+<script src="fe.js?v=9"></script>
 <script src="ui.js?v=8"></script>
 <script>
 /* ===================================================================
@@ -1116,7 +1120,7 @@ function drawStep(){
      <div class="dctl"><button class="abtn sm" id="dplay" onclick="dlgToggle()" aria-label="play">${icon("play")}</button>
        <button class="abtn sm slow" onclick="dlgRestart()" aria-label="replay">${icon("refresh")}</button>
        <div class="mute small grow">เล่นเสียงทีละประโยคอัตโนมัติ แตะประโยคไหนเพื่อฟังซ้ำได้ · <span class="my">စာကြောင်းကို နှိပ်ပြီး ပြန်နားထောင်ပါ</span></div></div>
-     <div id="dlines">${lines.map((x,k)=>`<div class="line hid ${x.who==="me"?"me":""}" id="dl${k}" onclick="dlgLine(${k})"><div>${x.who==="me"?(S.avatar||"🙂"):x.who==="boss"?mascot("happy",40):"🧑‍🦱"}</div>
+     <div id="dlines">${lines.map((x,k)=>`<div class="line hid ${x.who==="me"?"me":""}" id="dl${k}" onclick="dlgLine(${k})"><div>${x.who==="me"?(S.avatar||"🙂"):x.who==="boss"?mascot("happy",40):x.who==="other"?"🧑":"🧑‍🦱"}</div>
        <div class="bubble"><div class="who my">${WHO[x.who][0]} · ${WHO[x.who][1]}</div><div class="th" style="font-weight:600">${x.th}</div><div class="my small">${x.my}</div></div></div>`).join("")}</div>`;
     setTimeout(()=>dlgPlay(),450);
   }
@@ -1273,6 +1277,7 @@ function sceneBg(){ return `<svg class="scene-bg" viewBox="0 0 200 150" preserve
 function actorArt(who){
   if(who==="boss") return `<div class="art">${mascot("happy",104)}</div>`;
   if(who==="cust") return `<div class="art emo">🧑‍🦱<span class="tag">🛒</span></div>`;
+  if(who==="other") return `<div class="art emo">🧑</div>`;
   return `<div class="art emo">${S.avatar||(S.gender==="f"?"👩":"👨")}</div>`;
 }
 function dlgShow(k){ const d=LP&&LP.dlg; if(!d) return; const x=d.lines[k]; if(!x) return;
