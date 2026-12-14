@@ -457,7 +457,7 @@ header.top .title b{color:var(--brand)}
    - Burmese translations & Burmese-script pronunciations are DRAFTS
      written by Claude and MUST be reviewed by the interpreter
      (see the "ตรวจภาษา" page, opened from Profile).
-   - Audio: AI voice files in audio/ (MakHam TTS, Apache-2.0), phone TTS as fallback.
+   - Audio: AI voice files in audio/ (Google Gemini TTS, voices Charon/Kore, made Dec 2026), phone TTS as fallback.
      Replace with human recordings (recorder.html + tools/add-audio.sh) if preferred.
    =================================================================== */
 
@@ -558,7 +558,7 @@ function unlockAudio(){
        const b=ACX.createBuffer(1,1,22050), s=ACX.createBufferSource(); s.buffer=b; s.connect(ACX.destination); s.start(0); }catch(e){}
 }
 ["pointerdown","touchend","keydown","click"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
-const AUDIO_V = "4"; // bump when audio files change, so phones do not keep old copies
+const AUDIO_V = "5"; // bump when audio files change, so phones do not keep old copies
 async function getBuf(id){
   if(BUF[id]) return BUF[id];
   const r = await fetch("audio/"+id+".mp3?v="+AUDIO_V); if(!r.ok) throw new Error("http "+r.status);

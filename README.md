@@ -9,4 +9,4 @@ Thai microlearning app for Burmese-speaking store staff.
 
 Burmese text is a draft awaiting interpreter review.
 
-Third-party assets: Fluent Emoji Flat (Microsoft, MIT), Anuphan and Noto Sans Myanmar fonts (OFL-1.1), SheetJS (Apache-2.0), JSZip (MIT/GPLv3 dual), AI voice files made with PyThaiNLP MakHam TTS (Apache-2.0).
+Third-party assets: Fluent Emoji Flat (Microsoft, MIT), Anuphan and Noto Sans Myanmar fonts (OFL-1.1), SheetJS (Apache-2.0), JSZip (MIT/GPLv3 dual), AI voice files made with Google Gemini TTS (gemini-3.1-flash-tts-preview, voices Charon and Kore).
