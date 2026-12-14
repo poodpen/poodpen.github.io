@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#d7141e">
+<title>Thai Talk, Better Work</title>
+<meta name="claude:search" content="A mobile Thai-language learning app prototype for Burmese-speaking retail staff, styled like a friendly game with an illustrated white cat mascot. Learners sign in with an employee code and PIN, take short daily lessons with illustrated vocabulary cards, audio, dialogues, picture quizzes and required speaking practice, and earn streaks, XP and badges. Progress can sync to a central database that HR reviews on a separate dashboard. A review page lists every Burmese translation for an interpreter to check.">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#12b886; --green-d:#0c8a64; --green-l:#e2f8ef;
+  --amber:#ff9f1c; --amber-l:#fff3df;
+  --red:#ef476f; --red-l:#ffe5ec;
+  --violet:#6c5ce7; --violet-l:#eeebff; --sky:#4cc9f0;
+  --ink:#1b2430; --mute:#6b7785; --line:#e7ebf0; --bg:#f3f6fb; --card:#fff;
+  --r:22px; --sh:0 6px 20px rgba(27,36,48,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans Thai","Noto Sans Myanmar",system-ui,sans-serif;font-size:17px;line-height:1.5}
+.my{font-family:"Noto Sans Myanmar Local","Noto Sans Myanmar","Padauk","Myanmar Text",sans-serif;line-height:1.8}
+.th{font-family:"Noto Sans Thai",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header.top{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+header.top .title{font-weight:700;font-size:18px;flex:1}
+.pill{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:4px 10px;font-weight:600;font-size:15px}
+main{flex:1;padding:8px 16px 96px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);
+  display:flex;justify-content:center;z-index:5}
+nav.tabs .in{display:flex;width:100%;max-width:520px}
+nav.tabs button{flex:1;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mute)}
+nav.tabs button .ic{font-size:24px;line-height:1.2}
+nav.tabs button.on{color:var(--green);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.hero{background:linear-gradient(135deg,#1f9d6b,#33b980);color:#fff;border:0}
+.hero .big{font-size:22px;font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:16px;
+  background:var(--green);color:#fff;font-weight:700;font-size:18px;padding:10px 16px;box-shadow:0 4px 0 var(--green-d)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--green-d)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.amber{background:var(--amber);box-shadow:0 4px 0 #c9851a}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+.mute{color:var(--mute);font-size:14px}
+.small{font-size:13px}
+.h2{font-size:20px;font-weight:700;margin:18px 0 6px}
+.bar{height:12px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .3s}
+.mod{margin:18px 0 6px;font-weight:700}
+.lesson{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:8px 0;width:100%;text-align:left}
+.lesson .num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--green-l);color:var(--green-d);flex:none}
+.lesson.done .num{background:var(--green);color:#fff}
+.lesson.locked{opacity:.5}
+.lesson .t{font-weight:600}
+.warn{background:var(--amber-l);border:1px solid #f3d29a;border-radius:12px;padding:8px 12px;font-size:13px;margin:8px 0}
+/* lesson player */
+.player{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;flex-direction:column}
+.player .ptop{display:flex;align-items:center;gap:12px;padding:14px 16px;max-width:520px;width:100%;margin:0 auto}
+.player .pbody{flex:1;overflow:auto;padding:4px 16px 16px;max-width:520px;width:100%;margin:0 auto}
+.player .pfoot{padding:12px 16px 20px;max-width:520px;width:100%;margin:0 auto}
+.x{font-size:26px;color:var(--mute);width:40px}
+.step-label{font-size:14px;color:var(--mute);margin:6px 0}
+.vcard{text-align:center;padding:22px 16px}
+.vcard .emo{font-size:72px;line-height:1.1}
+.vcard .thw{font-size:34px;font-weight:700;margin:8px 0 2px}
+.vcard .rom{color:var(--mute);font-size:14px}
+.vcard .pron{font-size:22px;color:var(--green-d);margin-top:6px}
+.vcard .mean{font-size:19px;margin-top:6px}
+.audio{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.abtn{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;font-size:28px;display:grid;place-items:center;box-shadow:0 4px 0 var(--green-d)}
+.abtn.slow{background:#fff;color:var(--green);border:2px solid var(--green);box-shadow:0 4px 0 var(--green-l)}
+.abtn.sm{width:44px;height:44px;font-size:20px;flex:none}
+.line{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.line.me{flex-direction:row-reverse}
+.bubble{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;max-width:78%}
+.line.me .bubble{background:var(--green-l);border-color:#bfe6d4}
+.who{font-size:12px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opts.one{grid-template-columns:1fr}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;min-height:64px;box-shadow:0 3px 0 var(--line)}
+.opt .e{font-size:44px;display:block}
+.opt.sel{border-color:var(--green);background:var(--green-l)}
+.opt.ok{border-color:var(--green);background:var(--green-l)}
+.opt.bad{border-color:var(--red);background:var(--red-l)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:54px;padding:8px;border-radius:14px}
+.chips.ans{background:var(--card);border:2px dashed var(--line);margin-bottom:10px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:18px;font-weight:600;box-shadow:0 3px 0 var(--line)}
+.fb{border-radius:16px;padding:12px 14px;margin-top:12px;font-weight:600}
+.fb.ok{background:var(--green-l);color:var(--green-d)}
+.fb.bad{background:var(--red-l);color:#9b2f29}
+.center{text-align:center}
+.badge{display:inline-flex;flex-direction:column;align-items:center;width:30%;margin:6px 1%;padding:10px 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:12px;text-align:center}
+.badge .e{font-size:34px}
+.badge.off{filter:grayscale(1);opacity:.45}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.cal i{aspect-ratio:1;border-radius:8px;background:var(--line);display:block}
+.cal i.on{background:var(--green)}
+input[type=text]{width:100%;font:inherit;padding:14px;border-radius:14px;border:2px solid var(--line);font-size:18px}
+.seg{display:flex;gap:10px}
+.seg .opt{flex:1}
+table.rv{width:100%;border-collapse:collapse;font-size:14px}
+table.rv td{border-bottom:1px solid var(--line);padding:8px 4px;vertical-align:top}
+table.rv textarea{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;max-width:90%}
+
+/* ---------- v0.3 modern layer ---------- */
+body{background:radial-gradient(1200px 500px at 50% -200px,#dff7ee 0,transparent 70%),var(--bg)}
+.card{border:0;box-shadow:var(--sh)}
+header.top{position:sticky;top:0;z-index:4;backdrop-filter:blur(10px);background:rgba(243,246,251,.8)}
+header.top .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--card);box-shadow:var(--sh)}
+.pill{border:0;box-shadow:var(--sh)}
+.pill.fire{color:#e8590c}.pill.gem{color:var(--violet)}
+nav.tabs{border:0;box-shadow:0 -6px 24px rgba(27,36,48,.08);border-radius:22px 22px 0 0}
+nav.tabs button.on .ic{transform:translateY(-2px) scale(1.12)}
+nav.tabs button .ic{transition:transform .2s}
+.hero{background:linear-gradient(135deg,#12b886 0%,#20c997 45%,#4cc9f0 100%);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.12)}
+.mascot{display:flex;gap:10px;align-items:flex-end;margin:10px 0}
+.mascot .m{font-size:52px;animation:bob 2.4s ease-in-out infinite}
+.mascot .say{background:var(--card);border-radius:18px 18px 18px 4px;padding:10px 14px;box-shadow:var(--sh);flex:1}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.ring{--p:0;width:74px;height:74px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.28) 0)}
+.ring>div{width:58px;height:58px;border-radius:50%;background:#20c997;display:grid;place-items:center;font-weight:700;font-size:14px;text-align:center;line-height:1.1}
+/* path map */
+.unit{margin:22px 0 4px;padding:12px 16px;border-radius:18px;color:#fff;font-weight:700}
+.path{display:flex;flex-direction:column;align-items:center;gap:34px;padding:12px 0 26px}
+.node{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:700;color:#fff;
+  background:var(--c,#12b886);box-shadow:0 6px 0 rgba(0,0,0,.18);position:relative;transition:transform .15s}
+.node:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.node.lock{background:#d5dbe3;color:#9aa5b1;box-shadow:0 6px 0 #c3cad3}
+.node.cur{animation:pulse 1.8s infinite}
+.node .lbl{position:absolute;top:78px;white-space:nowrap;font-size:12px;color:var(--mute);font-weight:600}
+.node .st{position:absolute;bottom:-6px;right:-6px;font-size:18px}
+@keyframes pulse{0%{box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 0 rgba(18,184,134,.5)}70%{box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 16px rgba(18,184,134,0)}100%{box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 0 rgba(18,184,134,0)}}
+.start-tip{background:var(--card);border-radius:12px;padding:4px 10px;font-weight:700;color:var(--green-d);box-shadow:var(--sh);font-size:13px;margin-bottom:-6px}
+/* login */
+.acct{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:18px;background:var(--card);box-shadow:var(--sh);margin:10px 0;text-align:left}
+.acct .a{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--green-l)}
+.pinbox{display:flex;gap:12px;justify-content:center;margin:18px 0}
+.pinbox i{width:18px;height:18px;border-radius:50%;background:var(--line);display:block;transition:background .15s}
+.pinbox i.f{background:var(--green)}
+.pinbox.err{animation:shake .4s}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+.keypad button{height:62px;border-radius:18px;background:var(--card);box-shadow:var(--sh);font-size:24px;font-weight:600}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.avs button{font-size:28px;padding:6px 0;border-radius:14px;background:var(--bg)}
+.avs button.sel{background:var(--green-l);outline:2px solid var(--green)}
+/* feedback */
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.opt.bad{animation:shake .4s}.opt.ok{animation:pop .35s}
+.fb{animation:pop .3s}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.mic{width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;font-size:40px;display:grid;place-items:center;margin:14px auto 6px;box-shadow:0 6px 0 #4b3fc4}
+.mic.on{animation:pulse2 1.2s infinite}
+@keyframes pulse2{0%{box-shadow:0 6px 0 #4b3fc4,0 0 0 0 rgba(108,92,231,.5)}100%{box-shadow:0 6px 0 #4b3fc4,0 0 0 22px rgba(108,92,231,0)}}
+.stars{font-size:34px;letter-spacing:4px;margin-top:6px}
+.heard{background:var(--violet-l);border-radius:14px;padding:8px 12px;margin-top:8px}
+.xpfly{position:fixed;left:50%;top:40%;transform:translateX(-50%);font-size:34px;font-weight:800;color:var(--amber);z-index:41;animation:xpfly 1.1s ease-out forwards;pointer-events:none}
+@keyframes xpfly{0%{opacity:0;transform:translate(-50%,20px) scale(.7)}30%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-80px)}}
+
+.glow>i{background:linear-gradient(90deg,#12b886,#4cc9f0);box-shadow:0 0 10px rgba(18,184,134,.6)}
+.combo,.left{font-weight:800;font-size:15px;padding:2px 8px;border-radius:999px;background:#fff3df;color:#e8590c;animation:pop .3s}
+.left{background:var(--violet-l);color:var(--violet)}
+.retry{display:inline-block;background:var(--violet-l);color:var(--violet);border-radius:999px;padding:1px 10px;font-weight:700;font-size:12px;margin-left:6px}
+.pfoot.sheet{border-radius:22px 22px 0 0;animation:slideup .25s ease-out;max-width:none;width:100%;padding:16px max(16px,calc((100% - 488px)/2)) 22px}
+.pfoot.sheet.ok{background:#d3f9e6;color:#0b7a55}.pfoot.sheet.bad{background:#ffe3ea;color:#a61e4d}
+.sheet-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff;background:var(--green);flex:none}
+.sheet.bad .sheet-ic{background:var(--red)}
+.sheet-t{font-size:20px;font-weight:800}
+.btn.red{background:var(--red);box-shadow:0 4px 0 #b3264f}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.nomic{background:var(--amber-l);border-radius:14px;padding:8px 12px;font-size:13px;margin-top:12px;text-align:left}
+.stars.pop{animation:pop .4s}
+
+/* =====================================================================
+   v0.5 DESIGN LAYER (plan)
+   Direction: "fresh market morning": warm cream canvas, deep jade brand,
+   mango accent for rewards, coral for mistakes. Friendly, rounded, game-like
+   but calm enough for a 5-minute break on the shop floor.
+   Type: Anuphan (Thai/Latin, OFL) + Noto Sans Myanmar (OFL), self-hosted.
+   Art: original SVG mascot (v0.7: white shop cat in a red polo) + line icons (ui.js); pictures use
+   Fluent Emoji Flat (MIT) inside illustrated shelf scenes.
+   Motion: one purposeful family (pop / bob / slide-up), all off under
+   prefers-reduced-motion. Light + dark via prefers-color-scheme / data-theme.
+   ===================================================================== */
+@font-face{font-family:"Anuphan Local";font-weight:400;font-display:swap;src:url(fonts/anuphan-thai-400-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Anuphan Local";font-weight:600;font-display:swap;src:url(fonts/anuphan-thai-600-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Anuphan Local";font-weight:700;font-display:swap;src:url(fonts/anuphan-thai-700-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Anuphan Local";font-weight:400;font-display:swap;src:url(fonts/anuphan-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Anuphan Local";font-weight:600;font-display:swap;src:url(fonts/anuphan-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Anuphan Local";font-weight:700 900;font-display:swap;src:url(fonts/anuphan-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Noto Sans Myanmar Local";font-weight:400;font-display:swap;src:url(fonts/noto-sans-myanmar-myanmar-400-normal.woff2) format("woff2");unicode-range:U+1000-109F,U+A9E0-A9FF,U+AA60-AA7F,U+200C-200D,U+25CC}
+@font-face{font-family:"Noto Sans Myanmar Local";font-weight:600 900;font-display:swap;src:url(fonts/noto-sans-myanmar-myanmar-600-normal.woff2) format("woff2");unicode-range:U+1000-109F,U+A9E0-A9FF,U+AA60-AA7F,U+200C-200D,U+25CC}
+:root{
+  --green:#0e9f6e; --green-d:#087a54; --green-l:#d9f5e8;
+  --amber:#ffb020; --amber-d:#d98a00; --amber-l:#fff3d6;
+  --red:#f0476a; --red-d:#c22a4c; --red-l:#ffe4ea;
+  --violet:#6d5cf0; --violet-d:#4d3dd1; --violet-l:#eeebff; --sky:#3ab7e8;
+  --ink:#16213a; --mute:#5f6b7d; --line:#e8e4dc; --bg:#fbf7f0; --card:#ffffff; --card2:#fffdf8;
+  --r:24px; --sh:0 1px 2px rgba(22,33,58,.05),0 8px 24px rgba(22,33,58,.07);
+  --glass:rgba(251,247,240,.82);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --green:#2bc48e; --green-d:#159268; --green-l:#133b2e; --amber-l:#3a2d12; --red-l:#3d1824; --violet-l:#25214a;
+  --ink:#eef2f8; --mute:#9eabbd; --line:#2a3448; --bg:#0f1522; --card:#182033; --card2:#1c2539;
+  --sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); --glass:rgba(15,21,34,.82); color-scheme:dark}}
+:root[data-theme=dark]{
+  --green:#2bc48e; --green-d:#159268; --green-l:#133b2e; --amber-l:#3a2d12; --red-l:#3d1824; --violet-l:#25214a;
+  --ink:#eef2f8; --mute:#9eabbd; --line:#2a3448; --bg:#0f1522; --card:#182033; --card2:#1c2539;
+  --sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); --glass:rgba(15,21,34,.82); color-scheme:dark}
+html,body{font-family:"Anuphan Local","Anuphan","Noto Sans Myanmar Local","Noto Sans Myanmar",system-ui,sans-serif;font-size:17px;color:var(--ink)}
+body{background:
+  radial-gradient(900px 420px at 110% -120px,color-mix(in srgb,var(--amber) 16%,transparent),transparent 70%),
+  radial-gradient(900px 480px at -20% -160px,color-mix(in srgb,var(--green) 18%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+.th{font-family:"Anuphan Local","Anuphan",sans-serif}
+.my{font-family:"Noto Sans Myanmar Local","Noto Sans Myanmar","Padauk","Myanmar Text",sans-serif;line-height:1.85}
+.small{font-size:13px}.mute{color:var(--mute)}
+svg.i{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.fe{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;line-height:0}
+.fe svg{width:100%;height:100%;display:block}
+/* header + nav */
+header.top{background:var(--glass);padding:12px 16px 8px}
+header.top .title{font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+header.top .title b{color:var(--green)}
+header.top .av{background:var(--card);font-size:22px;border:2px solid var(--card);box-shadow:var(--sh)}
+.pill{background:var(--card);padding:5px 11px;font-weight:700}
+.pill .i{width:18px;height:18px}
+.pill.fire{color:#f26b1d}.pill.gem{color:var(--violet)}
+nav.tabs{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{font-size:13px;gap:2px;padding:8px 2px 10px}
+nav.tabs button .ic{display:grid;place-items:center;width:54px;height:32px;border-radius:999px;transition:background .2s,transform .2s}
+nav.tabs button .ic svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--green-d)}
+nav.tabs button.on .ic{background:var(--green-l);transform:none}
+/* surfaces */
+.card{background:var(--card);box-shadow:var(--sh);border-radius:var(--r)}
+.hero{background:linear-gradient(140deg,#0b8a5f 0%,#0e9f6e 45%,#25b884 100%);color:#fff;box-shadow:0 14px 30px -12px rgba(14,159,110,.55)}
+.hero:before{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 85% 15%,rgba(255,255,255,.18) 0 46px,transparent 47px),
+  radial-gradient(circle at 92% 95%,rgba(255,197,66,.25) 0 60px,transparent 61px);pointer-events:none}
+.hero:after{display:none}
+.hero>*{position:relative}
+.hero .big{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.ring{background:conic-gradient(#ffd66b calc(var(--p)*1%),rgba(255,255,255,.22) 0);width:78px;height:78px}
+.ring>div{background:#0c8f63;width:62px;height:62px}
+.next-card{background:linear-gradient(135deg,var(--card),var(--card2))!important;border:2px solid var(--green-l)}
+/* buttons */
+.btn{border-radius:18px;font-weight:800;letter-spacing:.01em;background:var(--green);box-shadow:0 5px 0 var(--green-d),0 10px 18px -8px rgba(14,159,110,.6);transition:transform .08s,box-shadow .08s,filter .2s}
+.btn:hover{filter:brightness(1.04)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green-d)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.amber{background:var(--amber);color:#3a2600;box-shadow:0 5px 0 var(--amber-d)}
+.btn.red{background:var(--red);box-shadow:0 5px 0 var(--red-d)}
+.btn .i{width:22px;height:22px}
+.abtn{background:var(--green);box-shadow:0 5px 0 var(--green-d);transition:transform .08s}
+.abtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green-d)}
+.abtn .i{width:30px;height:30px}
+.abtn.sm .i{width:22px;height:22px}
+.abtn.slow{background:var(--card);color:var(--green-d);border:2px solid var(--green);box-shadow:0 5px 0 var(--green-l)}
+.x{display:grid;place-items:center;height:40px}.x .i{width:26px;height:26px}
+/* mascot */
+.mascot{align-items:flex-end}
+.mascot .m{font-size:0;animation:none;flex:none}
+.mascot-svg{display:block;overflow:visible}
+.mascot-svg .m-head{transform-origin:60px 80px;animation:mhead 3.2s ease-in-out infinite}
+.mascot-svg .ear-l{transform-origin:40px 48px;animation:earl 3.2s ease-in-out infinite}
+.mascot-svg .ear-r{transform-origin:80px 48px;animation:earr 3.2s ease-in-out infinite}
+.mascot-svg .eye{transform-origin:60px 47px;animation:blink 4.6s infinite}
+.mascot-svg.mood-cheer .m-body{animation:hop .9s ease-in-out infinite;transform-origin:60px 116px}
+@keyframes mhead{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-1.5px)}}
+@keyframes earl{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes earr{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.mascot .say{border-radius:20px 20px 20px 6px;position:relative;border:2px solid var(--green-l)}
+/* path map */
+.unit{border-radius:20px;box-shadow:var(--sh)}
+.line>div:first-child{width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;flex:none;font-size:26px!important}
+.abtn.slow{display:flex;align-items:center;justify-content:center;gap:1px}.abtn .slowx{font-size:13px;font-weight:800}.abtn.slow .i{width:22px;height:22px}
+.node{width:76px;height:76px;font-size:26px;box-shadow:0 7px 0 rgba(0,0,0,.2),inset 0 -6px 0 rgba(0,0,0,.08),inset 0 6px 0 rgba(255,255,255,.18)}
+.node .i{width:30px;height:30px}
+.node.lock{background:var(--line);color:var(--mute);box-shadow:0 7px 0 color-mix(in srgb,var(--line) 70%,#000)}
+.node .st{bottom:-8px;right:-10px;font-size:24px}
+.node .lbl{top:84px;font-size:13px}
+.start-tip{color:var(--green-d);background:var(--card);border:2px solid var(--green-l)}
+/* vocabulary scene cards */
+.vcard{padding:16px 16px 22px}
+.scene{position:relative;margin:0 auto;width:100%;max-width:300px;aspect-ratio:4/3;border-radius:22px;overflow:hidden;
+  background:linear-gradient(170deg,var(--sa),var(--sb));display:grid;place-items:center}
+.scene-bg{position:absolute;inset:0;width:100%;height:100%}
+.scene-art{position:relative;z-index:1;font-size:96px;line-height:1;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.scene-art .fe{width:1em;height:1em;filter:drop-shadow(0 8px 10px rgba(22,33,58,.18))}
+.scene-shadow{position:absolute;bottom:15%;left:50%;width:34%;height:7%;transform:translateX(-50%);border-radius:50%;background:rgba(22,33,58,.13);z-index:0}
+.vcard .thw{font-size:36px;font-weight:800;letter-spacing:-.01em;margin-top:14px}
+.vcard .pron{color:var(--green-d);font-weight:600}
+.opt{background:var(--card);border-color:var(--line);box-shadow:0 4px 0 var(--line);transition:transform .08s,border-color .15s,background .15s}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.opt .e{font-size:48px;line-height:1.15;margin-bottom:4px}
+.opt .e .fe{filter:drop-shadow(0 4px 5px rgba(22,33,58,.15))}
+.opt.sel{border-color:var(--sky);background:color-mix(in srgb,var(--sky) 12%,var(--card));box-shadow:0 4px 0 var(--sky)}
+.opt.ok{border-color:var(--green);background:var(--green-l);box-shadow:0 4px 0 var(--green)}
+.opt.bad{border-color:var(--red);background:var(--red-l);box-shadow:0 4px 0 var(--red)}
+.chip{background:var(--card);border-color:var(--line);box-shadow:0 3px 0 var(--line);font-weight:700}
+.chips.ans{background:var(--card2);border-color:var(--line)}
+.bubble{background:var(--card);border:0;box-shadow:var(--sh);border-radius:20px 20px 20px 6px}
+.line.me .bubble{background:var(--green-l);border-radius:20px 20px 6px 20px}
+/* badges & stats */
+.badge{background:var(--card);border:0;box-shadow:var(--sh);border-radius:18px;padding:12px 4px;font-size:13px}
+.badge .e{font-size:40px;line-height:1.1}
+.badge:not(.off) .e{animation:pop .5s}
+.cal i{border-radius:9px}
+.cal i.on{background:linear-gradient(135deg,var(--green),#25b884)}
+.bar{background:color-mix(in srgb,var(--line) 85%,transparent)}
+.glow>i{background:linear-gradient(90deg,var(--green),#3fd39c);box-shadow:0 0 12px color-mix(in srgb,var(--green) 60%,transparent);position:relative}
+.glow>i:after{content:"";position:absolute;left:8px;right:8px;top:3px;height:3px;border-radius:3px;background:rgba(255,255,255,.45)}
+/* speaking */
+.mic{background:linear-gradient(140deg,var(--violet),#9d8cff);box-shadow:0 6px 0 var(--violet-d),0 14px 26px -10px rgba(109,92,240,.7)}
+.mic .i{width:40px;height:40px}
+.stars{display:flex;gap:6px;justify-content:center;color:var(--amber)}
+.stars .i{width:40px;height:40px;filter:drop-shadow(0 3px 0 var(--amber-d))}
+.stars .i.off{color:var(--line);filter:none}
+.heard{background:var(--violet-l)}
+.nomic{background:var(--amber-l);color:var(--ink)}
+/* feedback sheet */
+.pfoot.sheet.ok{background:var(--green-l);color:var(--green-d)}
+.pfoot.sheet.bad{background:var(--red-l);color:var(--red-d)}
+:root[data-theme=dark] .pfoot.sheet.ok{color:#7ff0c2}:root[data-theme=dark] .pfoot.sheet.bad{color:#ffb3c4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pfoot.sheet.ok{color:#7ff0c2}:root:not([data-theme=light]) .pfoot.sheet.bad{color:#ffb3c4}}
+.sheet-ic .i{width:26px;height:26px;stroke-width:3}
+.sheet .mascot-svg{flex:none}
+/* auth */
+.acct{background:var(--card);border:2px solid transparent;transition:border-color .15s}
+.acct:hover{border-color:var(--green-l)}
+.acct .a{background:var(--green-l)}
+.keypad button{background:var(--card);font-weight:700;transition:transform .08s}
+.keypad button:active{transform:scale(.94)}
+.pinbox i{width:16px;height:16px;background:var(--line)}
+.pinbox i.f{background:var(--green);animation:pop .2s}
+.avs button{background:var(--card2);border:2px solid var(--line)}
+.avs button.sel{background:var(--green-l);outline:0;border-color:var(--green)}
+input[type=text],input[type=email],input[type=password]{background:var(--card);color:var(--ink);border-color:var(--line)}
+input[type=text]:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 4px var(--green-l)}
+.warn{background:var(--amber-l);border-color:color-mix(in srgb,var(--amber) 45%,transparent);color:var(--ink)}
+table.rv textarea{background:var(--card);color:var(--ink)}
+.toast{background:var(--ink);color:var(--bg);border-radius:14px;box-shadow:var(--sh);animation:pop .25s}
+.player{background:var(--bg)}
+.combo{background:var(--amber-l);color:#d9480f}
+.xpfly{color:var(--amber);text-shadow:0 3px 0 rgba(0,0,0,.12)}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* =====================================================================
+   v0.7 BRAND LAYER: company CI colours
+   red  = brand surfaces (hero, header accent, mascot shirt, unit banners)
+   blue = primary actions (buttons, nav, audio) so red never reads as "wrong"
+   yellow = rewards (XP, ring, stars); green only for "correct"
+   ===================================================================== */
+:root{
+  --brand:#d7141e; --brand-d:#a50f17; --brand-l:#fde6e7;
+  --green:#0a55b5; --green-d:#073f87; --green-l:#e3edfb; --sky:#0a55b5;
+  --amber:#ffc20e; --amber-d:#d99f00; --amber-l:#fff6d6;
+  --ok:#16a34a; --ok-d:#11803a; --ok-l:#dcf7e5;
+  --red:#e5484d; --red-d:#b4282d; --red-l:#ffe6e7;
+  --bg:#f6f7fa; --card2:#fbfcfe; --line:#e3e6ec; --glass:rgba(246,247,250,.85);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --brand:#ef3b44; --brand-d:#b3141c; --brand-l:#3d1418;
+  --green:#4c8fe8; --green-d:#2a66b8; --green-l:#172a47; --sky:#4c8fe8;
+  --ok:#34c26b; --ok-d:#1f8f4b; --ok-l:#14361f; --amber-l:#3a3010;
+  --bg:#0f1420; --card:#181f2e; --card2:#1c2435; --line:#2a3344; --glass:rgba(15,20,32,.85)}}
+:root[data-theme=dark]{
+  --brand:#ef3b44; --brand-d:#b3141c; --brand-l:#3d1418;
+  --green:#4c8fe8; --green-d:#2a66b8; --green-l:#172a47; --sky:#4c8fe8;
+  --ok:#34c26b; --ok-d:#1f8f4b; --ok-l:#14361f; --amber-l:#3a3010;
+  --bg:#0f1420; --card:#181f2e; --card2:#1c2435; --line:#2a3344; --glass:rgba(15,20,32,.85)}
+body{background:
+  radial-gradient(900px 420px at 110% -120px,color-mix(in srgb,var(--amber) 14%,transparent),transparent 70%),
+  radial-gradient(900px 480px at -20% -160px,color-mix(in srgb,var(--brand) 10%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+header.top .title b{color:var(--brand)}
+.hero{background:linear-gradient(140deg,#b8101a 0%,#d7141e 50%,#ec2a33 100%);box-shadow:0 14px 30px -12px rgba(215,20,30,.55)}
+.hero:before{background:
+  radial-gradient(circle at 85% 15%,rgba(255,255,255,.16) 0 46px,transparent 47px),
+  radial-gradient(circle at 92% 95%,rgba(255,194,14,.35) 0 60px,transparent 61px)}
+.ring{background:conic-gradient(var(--amber) calc(var(--p)*1%),rgba(255,255,255,.25) 0)}
+.ring>div{background:#b8101a}
+.btn{box-shadow:0 5px 0 var(--green-d),0 10px 18px -8px rgba(10,85,181,.55)}
+.btn.amber{color:#3a2a00}
+.mascot .say{border-color:var(--brand-l)}
+.next-card{border-color:var(--green-l)}
+.start-tip{color:var(--brand);border-color:var(--brand-l)}
+.glow>i{background:linear-gradient(90deg,var(--brand),#ff5a3c);box-shadow:0 0 12px color-mix(in srgb,var(--brand) 50%,transparent)}
+.cal i.on{background:linear-gradient(135deg,var(--brand),#ff5a3c)}
+/* success keeps green */
+.opt.ok{border-color:var(--ok);background:var(--ok-l);box-shadow:0 4px 0 var(--ok)}
+.fb.ok{background:var(--ok-l);color:var(--ok-d)}
+.pfoot.sheet.ok{background:var(--ok-l);color:var(--ok-d)}
+.pfoot.sheet.ok .btn{background:var(--ok);box-shadow:0 5px 0 var(--ok-d)}
+.sheet-ic{background:var(--ok)}
+.pinbox i.f{background:var(--brand)}
+.mic{background:linear-gradient(140deg,var(--green),#3b82f6);box-shadow:0 6px 0 var(--green-d),0 14px 26px -10px rgba(10,85,181,.6)}
+.combo{background:var(--amber-l);color:#b45309}
+@keyframes pulse{0%{box-shadow:0 7px 0 rgba(0,0,0,.2),0 0 0 0 rgba(215,20,30,.45)}70%{box-shadow:0 7px 0 rgba(0,0,0,.2),0 0 0 16px rgba(215,20,30,0)}100%{box-shadow:0 7px 0 rgba(0,0,0,.2),0 0 0 0 rgba(215,20,30,0)}}
+.mascot-svg.cat .ear-l{transform-origin:42px 34px}.mascot-svg.cat .ear-r{transform-origin:78px 34px}.mascot-svg.cat .eye{transform-origin:60px 51px}
+/* animated dialogue stage */
+.stage{position:relative;height:230px;border-radius:22px;overflow:hidden;background:linear-gradient(170deg,#fde8e9,#f9c5c8);margin:6px 0 10px;box-shadow:var(--sh)}
+.stage .scene-bg{position:absolute;inset:0;width:100%;height:100%}
+.actor{position:absolute;bottom:8px;display:flex;flex-direction:column;align-items:center;transition:transform .25s,filter .25s;filter:saturate(.85) brightness(.97);transform:scale(.94)}
+.actor.L{left:14px}.actor.R{right:14px}
+.actor .art{line-height:0}.actor .art.emo{font-size:86px;line-height:1;position:relative}
+.actor .art .tag{position:absolute;right:-12px;bottom:2px;font-size:34px}
+.actor .nm{font-size:12px;background:var(--card);color:var(--ink);border-radius:999px;padding:0 10px;margin-top:2px;box-shadow:var(--sh);white-space:nowrap}
+.actor.talk{filter:none;transform:scale(1.04)}
+.actor.talk .art{animation:talk .55s ease-in-out infinite}
+@keyframes talk{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-2deg)}60%{transform:translateY(-2px) rotate(2deg)}}
+.sb{position:absolute;top:12px;left:50%;transform:translateX(-50%) scale(.9);opacity:0;width:min(64%,300px);background:#fff;color:#16213a;border-radius:18px;padding:8px 12px;box-shadow:0 8px 20px rgba(22,33,58,.15);text-align:center;transition:opacity .2s,transform .2s;z-index:2}
+.sb.on{opacity:1;transform:translateX(-50%) scale(1)}
+.sb:after{content:"";position:absolute;bottom:-9px;width:18px;height:18px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.sb.l:after{left:22%}.sb.r:after{right:22%}
+.sb-th{font-weight:700;font-size:18px}.sb-my{color:#5f6b7d}
+.stage .sb:not(.on){opacity:1;transform:translateX(-50%) scale(1)}
+.dctl{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.dctl .abtn{flex:none}
+#dlines .line{cursor:pointer;animation:pop .3s}
+#dlines .line.hid{display:none}
+#dlines .line.now .bubble{outline:2px solid var(--green);outline-offset:1px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js?v=8"></script>
+<script src="data.js?v=8"></script>
+<script src="fe.js?v=8"></script>
+<script src="ui.js?v=8"></script>
+<script>
+/* ===================================================================
+   Thai Talk, Better Work — Prototype v0.3
+   - Burmese translations & Burmese-script pronunciations are DRAFTS
+     written by Claude and MUST be reviewed by the interpreter
+     (see the "ตรวจภาษา" page, opened from Profile).
+   - Audio: AI voice files in audio/ (MakHam TTS, Apache-2.0), phone TTS as fallback.
+     Replace with human recordings (recorder.html + tools/add-audio.sh) if preferred.
+   =================================================================== */
+
+// HR settings: paste the Microsoft Forms link here after it is created.
+const CONFIG = {
+  ...(window.TTBW_CONFIG||{}),
+  VERSION: "0.5-prototype",
+};
+
+// UI strings (Burmese drafts + Thai). ⚠ unverified
+const UI = {
+  home:["ပင်မ","หน้าแรก"], lessons:["သင်ခန်းစာ","บทเรียน"], progress:["တိုးတက်မှု","ความก้าวหน้า"], profile:["ကျွန်ုပ်","โปรไฟล์"],
+  start:["စမယ်","เริ่ม"], next:["ရှေ့ဆက်","ต่อไป"], check:["စစ်မယ်","ตรวจคำตอบ"], cont:["ဆက်သွားမယ်","ไปต่อ"],
+  correct:["မှန်တယ်! 🎉","ถูกต้อง!"], wrong:["အဖြေမှန်ကို ကြည့်ပါ","ดูคำตอบที่ถูก"],
+  mission:["ဒီနေ့ တာဝန်","ภารกิจวันนี้"], streak:["ဆက်တိုက်ရက်","วันติดต่อกัน"], level:["အဆင့်","ระดับ"],
+  vocab:["ဝေါဟာရ","คำศัพท์"], sent:["စာကြောင်း","ตัวอย่างประโยค"], dialog:["စကားပြော","บทสนทนา"],
+  practice:["လေ့ကျင့်ရအောင်","แบบฝึกหัด"], quiz:["ပြန်စစ်ကြည့်ရအောင်","ทดสอบท้ายบท"],
+  pick:["အသံနဲ့ ကိုက်တဲ့ အဖြေကို ရွေးပါ","ฟังแล้วเลือกคำตอบ"], order:["စာကြောင်း စီပါ","เรียงประโยค"],
+  speak:["နားထောင်ပြီး လိုက်ပြောပါ","ฟังแล้วพูดตาม"], spoke:["ပြောပြီးပြီ","พูดแล้ว"],
+  particle:["ဘယ်စကားလုံးနဲ့ အဆုံးသတ်မလဲ","ลงท้ายด้วยคำไหน"],
+  done:["သင်ခန်းစာ ပြီးပါပြီ!","เรียนจบบทนี้แล้ว"], mdone:["တာဝန် ပြီးပြီ","ทำภารกิจแล้ว"],
+  soon:["မကြာမီ","เร็ว ๆ นี้"], send:["HR ကို ရလဒ်ပို့မယ်","ส่งผลให้ HR"],
+  review:["သင်ခန်းစာဟောင်း ပြန်နွှေးမယ်","ทบทวนคำเก่า"],
+};
+const t = k => `<div class="my">${UI[k][0]}</div><div class="mute th">${UI[k][1]}</div>`;
+const t1 = k => `<span class="my">${UI[k][0]}</span> <span class="mute small th">${UI[k][1]}</span>`;
+
+
+/* ---------------- Accounts & state ----------------
+   Each employee has an account on the phone: employee ID + nickname + 4-digit PIN.
+   Several accounts can live on one phone (shared phone). No server: progress stays
+   on the phone, and moves to a new phone with a "transfer code". */
+const ymd = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today = () => ymd(new Date());
+const KEY = "ttbw_state_v1", PKEY = "ttbw_profiles_v1";
+const BLANK = () => ({name:"",code:"",gender:"",avatar:"",pin:"",xp:0,days:[],done:{},missions:{},badges:[],reviewNotes:{},speak:{},dayxp:{},created:today()});
+let DB = {profiles:{}, current:""};
+try{ DB = Object.assign(DB, JSON.parse(localStorage.getItem(PKEY)||"{}")); }catch(e){}
+try{ const old=JSON.parse(localStorage.getItem(KEY)||"null");           // migrate v0.2
+  if(old && old.gender && !Object.keys(DB.profiles).length){ const c=old.code||"0000"; DB.profiles[c]=Object.assign(BLANK(),old,{code:c,avatar:old.gender==="f"?"👩":"👨"}); DB.current=c; } }catch(e){}
+let S = DB.current && DB.profiles[DB.current] ? Object.assign(BLANK(), DB.profiles[DB.current]) : null;
+const save = () => { if(S){ DB.profiles[S.code]=S; DB.current=S.code; } try{ localStorage.setItem(PKEY, JSON.stringify(DB)); }catch(e){} };
+async function hashPin(code, pin){
+  const msg = "ttbw|"+code+"|"+pin;
+  try{ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(msg));
+       return "s:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+  catch(e){ let h=2166136261; for(const ch of msg){ h^=ch.codePointAt(0); h=Math.imul(h,16777619)>>>0; } return "f:"+h.toString(16); }
+}
+// transfer code: move an account to another phone (no server needed)
+const XFER = ["code","name","gender","avatar","pin","xp","days","done","missions","badges","speak","dayxp","created"];
+function transferCode(){ const o={}; XFER.forEach(k=>o[k]=S[k]); const j=JSON.stringify(o);
+  return "TT1."+btoa(unescape(encodeURIComponent(j))).replace(/=+$/,"")+"."+audioId(j).slice(2,6); }
+function readTransfer(str){ try{ const [v,b,c]=String(str).trim().split("."); if(v!=="TT1") return null;
+  const j=decodeURIComponent(escape(atob(b))); if(audioId(j).slice(2,6)!==c) return null;
+  const o=JSON.parse(j); return o.code&&o.pin ? Object.assign(BLANK(),o) : null; }catch(e){ return null; } }
+const level = () => Math.floor(S.xp/50)+1;
+function streak(){
+  const set = new Set(S.days); let n=0; const d=new Date();
+  if(!set.has(ymd(d))) d.setDate(d.getDate()-1);
+  while(set.has(ymd(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+const P = () => S.gender==="f" ? "ค่ะ" : "ครับ";
+const PP = () => S.gender==="f" ? "ခ" : "ခရပ်";
+// switch learner's own particle
+const mine = s => gendered(s, S.gender);
+
+/* ---------------- Audio ----------------
+   1) recorded file in audio/ if listed in AUDIO_READY (data.js)
+   2) otherwise the phone's Thai text-to-speech */
+let thVoice=null, thVoices=[];
+const READY=new Set(AUDIO_READY);
+// Rank the Thai voices the device offers. Natural/online voices (e.g. Microsoft Premwadee/Niwat in Edge,
+// Google Thai on Android, enhanced Siri voices on iPhone) sound far more natural than our AI files.
+const voiceRank = v => /natural|online|neural/i.test(v.name)?3 : /google|enhanced|premium|siri/i.test(v.name)?2 : 1;
+function loadVoice(){ try{ thVoices=speechSynthesis.getVoices().filter(x=>/^th/i.test(x.lang)).sort((a,b)=>voiceRank(b)-voiceRank(a)); thVoice=thVoices[0]||null; }catch(e){} }
+const MALE_V=/niwat|pattara|male|ชาย/i;
+function voiceFor(gender){ if(!thVoices.length) return null;
+  const top=voiceRank(thVoices[0]), best=thVoices.filter(v=>voiceRank(v)===top);
+  if(gender==="m") return best.find(v=>MALE_V.test(v.name))||best[0];
+  if(gender==="f") return best.find(v=>!MALE_V.test(v.name))||best[0];
+  return best[0]; }
+const goodDeviceVoice = () => !!thVoice && voiceRank(thVoice)>=2;
+let PHRASE_VOICE=null;
+function lineGender(text){ if(!PHRASE_VOICE){ PHRASE_VOICE={}; phraseList().forEach(p=>PHRASE_VOICE[p.th]=p.voice); }
+  const v=PHRASE_VOICE[text]; return v==="f"?"f":v==="m"?"m":(S&&S.gender==="f"&&/ค่ะ|คะ/.test(text)?"f":"m"); }
+// which source to use: "auto" (best available), "device" (phone/PC voice), "ai" (our files)
+const voiceMode = () => (S&&S.voiceMode)||"auto";
+function useDevice(){ const m=voiceMode(); return m==="device" ? !!thVoice : m==="ai" ? false : goodDeviceVoice(); }
+if("speechSynthesis" in window){ loadVoice(); speechSynthesis.onvoiceschanged=loadVoice; }
+let curAudio=null, curSrc=null, ACX=null; const BUF={};
+// Browsers only allow sound after the user taps the page. On the first tap we "unlock" an
+// AudioContext, so later automatic playback (vocab cards, quizzes) works on PC, Android and iPhone.
+function unlockAudio(){
+  try{ ACX = ACX || new (window.AudioContext||window.webkitAudioContext)(); if(ACX.state!=="running") ACX.resume();
+       const b=ACX.createBuffer(1,1,22050), s=ACX.createBufferSource(); s.buffer=b; s.connect(ACX.destination); s.start(0); }catch(e){}
+}
+["pointerdown","touchend","keydown","click"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+const AUDIO_V = "4"; // bump when audio files change, so phones do not keep old copies
+async function getBuf(id){
+  if(BUF[id]) return BUF[id];
+  const r = await fetch("audio/"+id+".mp3?v="+AUDIO_V); if(!r.ok) throw new Error("http "+r.status);
+  const ab = await r.arrayBuffer();
+  BUF[id] = await new Promise((ok,bad)=>{ const p=ACX.decodeAudioData(ab,ok,bad); if(p&&p.then) p.then(ok,bad); });
+  return BUF[id];
+}
+function stopAudio(){ try{ curAudio&&curAudio.pause(); }catch(e){} try{ curSrc&&curSrc.stop(); }catch(e){} try{ window.speechSynthesis&&speechSynthesis.cancel(); }catch(e){} curSrc=null; }
+let sayEndCb=null;
+function sayEnded(tok){ if(tok!==say.n) return; const f=sayEndCb; sayEndCb=null; if(f) f(); }
+/* play a line and resolve when it has finished (or after a safe maximum) */
+function sayWait(text, slow){ return new Promise(res=>{ const f=()=>{ clearTimeout(t); res(); }; sayEndCb=f; say(text, slow);
+  const t=setTimeout(()=>{ if(sayEndCb===f){ sayEndCb=null; } res(); }, 1800+String(text).length*(slow?300:200)); }); }
+function say(text, slow){
+  text=String(text).trim(); stopAudio();
+  const id=audioId(text);
+  const token = (say.n=(say.n||0)+1);
+  if(useDevice() || !READY.has(id)) return tts(text,slow,token);
+  // 1) Web Audio (works after the first tap, including automatic playback)
+  if(ACX && ACX.state==="running"){
+    getBuf(id).then(buf=>{ if(token!==say.n) return; const s=ACX.createBufferSource(); s.buffer=buf; s.playbackRate.value=slow?0.75:1;
+      s.connect(ACX.destination); s.onended=()=>sayEnded(token); s.start(0); curSrc=s; }).catch(()=>playEl(id,text,slow,token));
+    return;
+  }
+  // 2) plain <audio> element
+  playEl(id,text,slow,token);
+}
+function playEl(id,text,slow,token){
+  curAudio=new Audio("audio/"+id+".mp3?v="+AUDIO_V); curAudio.playbackRate=slow?0.75:1; curAudio.onended=()=>sayEnded(token);
+  curAudio.play().catch(err=>{ if(token!==say.n) return;
+    if(err && err.name==="NotAllowedError"){ if(!window._tapHint){ window._tapHint=1; toast("แตะปุ่ม 🔊 เพื่อฟังเสียง · 🔊 ကို နှိပ်ပြီး နားထောင်ပါ"); } }
+    else tts(text,slow,token); });
+}
+function tts(text, slow, token){ if(token===undefined) token=(say.n=(say.n||0)+1);
+  if(!("speechSynthesis" in window)){ toast("เครื่องนี้เล่นเสียงไม่ได้ / အသံ မဖွင့်နိုင်ပါ"); return; }
+  if(!thVoice){ const id=audioId(text); if(READY.has(id)) return playEl(id,text,slow,token); }
+  const u=new SpeechSynthesisUtterance(text); u.lang="th-TH"; const v=voiceFor(lineGender(text)); if(v) u.voice=v;
+  u.onend=u.onerror=()=>sayEnded(token);
+  u.rate = slow?0.6:0.95; speechSynthesis.speak(u);
+  if(!thVoice && !window._vw){ window._vw=1; setTimeout(()=>{ if(!thVoice) toast("ไม่พบเสียงภาษาไทยในเครื่อง ดูวิธีแก้ที่ โปรไฟล์ > เสียง"); },600); }
+}
+function audioStatus(){
+  const all=phraseList(); const rec=all.filter(p=>READY.has(p.id)).length;
+  return {rec,total:all.length,voice:thVoice?thVoice.name:"",good:goodDeviceVoice(),using:useDevice()?"device":"ai"};
+}
+window.say=say;
+function toast(m){ const d=document.createElement("div"); d.className="toast"; d.textContent=m; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sayBtn = (text, cls="") => `<button class="abtn ${cls}" onclick='say(${JSON.stringify(text)}, ${cls.includes("slow")})'>${cls.includes("slow")?icon("sound")+'<span class="slowx">0.5×</span>':icon("sound")}</button>`;
+
+/* ---------------- Badges ---------------- */
+const BADGES = [
+  {id:"first", e:"🌱", my:"ပထမခြေလှမ်း", th:"ก้าวแรก", test:()=>Object.keys(S.done).length>=1},
+  {id:"streak3", e:"🔥", my:"၃ ရက်ဆက်", th:"3 วันติด", test:()=>streak()>=3},
+  {id:"perfect", e:"⭐", my:"အမှတ်ပြည့်", th:"คะแนนเต็ม", test:()=>Object.values(S.done).some(d=>d.score===d.total)},
+  {id:"mission", e:"🎯", my:"တာဝန်ကျေ", th:"ทำภารกิจ", test:()=>Object.keys(S.missions).length>=1},
+  {id:"three", e:"🏅", my:"သင်ခန်းစာ ၃ ခု", th:"เรียน 3 บท", test:()=>Object.keys(S.done).length>=3},
+  {id:"xp100", e:"💎", my:"XP ၁၀၀", th:"100 XP", test:()=>S.xp>=100},
+];
+function checkBadges(){ const got=[]; BADGES.forEach(b=>{ if(!S.badges.includes(b.id)&&b.test()){S.badges.push(b.id);got.push(b);} }); save(); return got; }
+
+/* ---------------- Cloud (Supabase) ----------------
+   Off when config.js has no URL/key: then everything stays on the phone.
+   Staff only call 4 database functions (register, login, sync_progress, logout);
+   the tables themselves are closed by row level security. */
+const CLOUD = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
+async function rpc(fn, args){
+  const url=CONFIG.SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn;
+  const r=await fetch(url,{method:"POST",headers:Object.assign({"apikey":CONFIG.SUPABASE_ANON_KEY,"Content-Type":"application/json"},/^eyJ/.test(CONFIG.SUPABASE_ANON_KEY)?{"Authorization":"Bearer "+CONFIG.SUPABASE_ANON_KEY}:{}),body:JSON.stringify(args)});
+  if(!r.ok) throw new Error("http "+r.status);
+  const t=await r.text(); return t?JSON.parse(t):null;
+}
+const SYNC_KEYS=["xp","days","done","missions","badges","speak","dayxp"];
+const cloudState = () => { const o={}; SYNC_KEYS.forEach(k=>o[k]=S[k]); return o; };
+function mergeState(server){ // keep whichever side has more progress, item by item
+  if(!server||!S) return; if((server.xp||0)>S.xp) S.xp=server.xp;
+  S.days=[...new Set([...(S.days||[]),...(server.days||[])])].sort();
+  ["done","missions","speak","dayxp"].forEach(k=>{ const a=S[k]||{}, b=server[k]||{}; Object.keys(b).forEach(x=>{
+    if(!(x in a)) a[x]=b[x]; else if(k==="done"&&(b[x].score||0)>(a[x].score||0)) a[x]=b[x]; else if(typeof b[x]==="number"&&b[x]>a[x]) a[x]=b[x]; }); S[k]=a; });
+  S.badges=[...new Set([...(S.badges||[]),...(server.badges||[])])];
+}
+let syncT=null;
+function cloudSync(now){ if(!CLOUD||!S) return; S.dirty=true; save(); clearTimeout(syncT); syncT=setTimeout(doSync, now?0:1500); }
+async function doSync(){
+  if(CLOUD&&S&&!S.token&&S.pend){ const me=S; try{ const r=await rpc("register",{p_code:me.code,p_nickname:me.name,p_gender:me.gender,p_avatar:me.avatar||"",p_pin:me.pend.pin,p_consent:me.pend.consent});
+      if(r&&r.token){ me.token=r.token; delete me.pend; } else if(r&&r.error){ delete me.pend; }
+      if(S===me) save(); }catch(e){ return; } }
+  if(!CLOUD||!S||!S.token) return;
+  const me=S; try{ const r=await rpc("sync_progress",{p_token:me.token,p_state:cloudState()});
+    if(r&&r.ok){ me.dirty=false; me.syncedAt=new Date().toISOString(); }
+    else if(r&&r.error==="session"){ me.token=""; if(S===me){ save(); return kicked(); } }
+    if(S===me) save(); }catch(e){ /* offline: try again later */ }
+}
+async function cloudLogin(code,pin){ // returns {ok} or {error}
+  try{ const r=await rpc("login",{p_code:code,p_pin:pin}); if(!r||r.error) return {error:(r&&r.error)||"error"}; return {ok:true,r}; }
+  catch(e){ return {error:"network"}; }
+}
+window.addEventListener("online",()=>{ if(S&&S.dirty) doSync(); });
+const CLOUD_ERR = {exists:"รหัสพนักงานนี้สมัครไว้แล้ว ให้กด \"เข้าสู่ระบบ\"", pin:"PIN ไม่ถูกต้อง · မှားနေပါတယ်", notfound:"ไม่พบรหัสพนักงานนี้ ลองสมัครใหม่",
+  locked:"ใส่ PIN ผิดหลายครั้ง ลองใหม่ใน 15 นาที หรือให้ HR รีเซ็ต PIN", inactive:"บัญชีนี้ถูกปิด ติดต่อ HR", network:"ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง",
+  consent:"กรุณาติ๊กยินยอมก่อน", code:"รหัสพนักงานไม่ถูกต้อง", error:"เกิดข้อผิดพลาด ลองใหม่อีกครั้ง"};
+
+/* ---------------- Router ---------------- */
+let tab="home";
+const app=document.getElementById("app");
+function render(){
+  if(!S){ return renderAuth(); }
+  const views={home:viewHome, lessons:viewLessons, progress:viewProgress, profile:viewProfile, review:viewReview};
+  app.innerHTML = `
+   <header class="top"><div class="av">${S.avatar||"🙂"}</div><div class="title">Thai Talk <b>·</b> <span class="small mute" style="font-weight:600">Better Work</span></div>
+     <span class="pill fire">${icon("flame")} ${streak()}</span><span class="pill gem">${icon("gem")} ${S.xp}</span></header>
+   <main>${views[tab]()}</main>
+   <nav class="tabs"><div class="in">
+     ${[["home","home"],["lessons","map"],["progress","chart"],["profile","user"]].map(([k,ic])=>
+       `<button class="${tab===k||(k==="profile"&&tab==="review")?"on":""}" onclick="go('${k}')"><span class="ic">${icon(ic)}</span><span class="my">${UI[k][0]}</span></button>`).join("")}
+   </div></nav>`;
+}
+window.go = k => { tab=k; render(); window.scrollTo(0,0); };
+
+/* ---------------- Sign in / new account ---------------- */
+const AVATARS=["👨","👩","🧑","👱","🧔","👧","🐱","🐯","🐼","🐘","🦊","🐸"];
+let A={mode:"", sel:"", pin:"", first:"", form:{gender:"",name:"",code:"",avatar:""}, err:""};
+function renderAuth(){
+  const list=Object.values(DB.profiles);
+  if(!A.mode){ if(list.length===1){ A.sel=list[0].code; A.mode="pin"; } else A.mode = list.length ? "list" : "welcome"; }
+  const back = `<button class="x" onclick="authGo('${list.length?"list":"welcome"}')">‹</button>`;
+  let h="";
+  if(A.mode==="welcome"){
+    h=`<div class="center" style="padding-top:36px"><div style="display:flex;justify-content:center">${mascot("cheer",132)}</div>
+      <div class="h2" style="font-size:26px">Thai Talk, Better Work</div>
+      <div class="my">တစ်နေ့ ၅–၁၀ မိနစ်၊ ထိုင်းစကား နားထောင်ပြီး ပြောကြရအောင်</div>
+      <div class="mute">เรียนวันละ 5–10 นาที ฟังและพูดภาษาไทยสำหรับงานในร้าน</div></div>
+      <div style="margin-top:28px"><button class="btn" id="start" onclick="authGo('code')">${icon("arrow")} <span class="my">စတင်မယ်</span> / เริ่มใช้งาน</button></div>
+      <div class="mute small center" style="margin-top:10px">ใส่รหัสพนักงาน ระบบจะเช็กให้ว่ามีบัญชีแล้วหรือยัง · <span class="my">ဝန်ထမ်းနံပါတ် ထည့်ပါ</span></div>
+      ${CLOUD?"":`<div style="margin-top:12px"><button class="btn ghost" onclick="authGo('import')">📲 <span class="my">ဖုန်းဟောင်းက ရွှေ့မယ်</span> / ย้ายจากเครื่องเก่า</button></div>`}`;
+  } else if(A.mode==="list"){
+    h=`<div class="center" style="padding-top:24px"><div style="display:flex;justify-content:center">${mascot("happy",96)}</div><div class="h2">ใครกำลังเรียน?</div><div class="my">ဘယ်သူ သင်မလဲ</div></div>
+      ${list.map(p=>`<button class="acct" onclick="pickAcct('${esc(p.code)}')"><div class="a">${p.avatar||"🙂"}</div>
+        <div class="grow"><div style="font-weight:700">${esc(p.name||"-")}</div><div class="mute small">รหัส ${esc(p.code)} · 💎 ${p.xp} XP</div></div><div>›</div></button>`).join("")}
+`;
+  } else if(A.mode==="new"){
+    const f=A.form;
+    h=`<div class="row" style="padding-top:12px">${back}<div class="h2" style="margin:0">สร้างบัญชี · <span class="my">အကောင့်ဖွင့်</span></div></div>
+     <div class="card"><div class="row"><div class="grow"><div class="my">ဝန်ထမ်းနံပါတ်</div><div class="mute small">รหัสพนักงาน (ยังไม่มีบัญชี สร้างใหม่ได้เลย)</div>
+         <div style="font-size:24px;font-weight:800;letter-spacing:.04em" id="cdv">${esc(f.code)}</div></div>
+         <button class="btn ghost" style="width:auto;min-height:40px;font-size:14px" onclick="authGo('code')">แก้รหัส</button></div>
+       <div class="my" style="margin-top:12px">နာမည်</div><div class="mute small">ชื่อ (ชื่อที่ใช้เรียกในร้าน)</div>
+       <input type="text" id="nm" placeholder="เช่น Min, Aung" maxlength="30" value="${esc(f.name)}" oninput="A.form.name=this.value;chkNew()"></div>
+     <div class="card"><div class="my">ကျား / မ</div><div class="mute small">เพศ (ระบบจะใช้ ครับ/ค่ะ ในบทเรียนให้ตรงกับคุณ)</div>
+       <div class="seg" style="margin-top:10px">
+         <button class="opt ${f.gender==="m"?"sel":""}" id="gm" onclick="fset('gender','m')"><span class="e">👨</span>ชาย<br><span class="my small">ကျား</span></button>
+         <button class="opt ${f.gender==="f"?"sel":""}" id="gf" onclick="fset('gender','f')"><span class="e">👩</span>หญิง<br><span class="my small">မ</span></button></div></div>
+     <div class="card">
+       <div class="my" style="margin-top:12px">ပုံ ရွေးပါ</div><div class="mute small">เลือกรูปประจำตัว</div>
+       <div class="avs">${AVATARS.map(e=>`<button class="${f.avatar===e?"sel":""}" onclick="fset('avatar','${e}')">${e}</button>`).join("")}</div></div>
+     ${CLOUD?`<label class="warn" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="cs" ${f.consent?"checked":""} onchange="A.form.consent=this.checked;chkNew()" style="width:22px;height:22px;flex:none">
+        <span>ยินยอมให้บริษัทเก็บ รหัสพนักงาน ชื่อ และผลการเรียน เพื่อติดตามการฝึกภาษาเท่านั้น (เก็บบนระบบคลาวด์ Supabase) <span class="my">ဘာသာစကား သင်ယူမှု မှတ်တမ်းအတွက်သာ ဝန်ထမ်းနံပါတ်၊ နာမည်နဲ့ ရလဒ်ကို သိမ်းခွင့်ပြုပါတယ်</span></span></label>`
+      :`<div class="warn">ข้อมูลเก็บในโทรศัพท์เครื่องนี้เท่านั้น ส่งให้ HR เฉพาะตอนที่คุณกด "ส่งผลให้ HR" เอง <span class="my">အချက်အလက်ကို ဒီဖုန်းထဲမှာပဲ သိမ်းထားပါတယ်</span></div>`}
+     <div class="mute small" id="err" style="color:var(--red)">${esc(A.err)}</div>
+     <button class="btn" id="go" onclick="newNext()" ${newOk()?"":"disabled"}>${UI.next[0]} / ${UI.next[1]}</button>`;
+  } else if(A.mode==="setpin"||A.mode==="confirm"||A.mode==="pin"){
+    const p=DB.profiles[A.sel];
+    const title = A.mode==="pin" ? `<div style="font-size:56px">${p.avatar||"🙂"}</div><div class="h2">${esc(p.name)}</div><div class="my">PIN နံပါတ် ရိုက်ပါ</div><div class="mute small">ใส่ PIN 4 หลัก</div>`
+      : A.mode==="setpin" ? `<div style="font-size:56px">🔐</div><div class="h2">ตั้ง PIN 4 หลัก</div><div class="my">PIN ၄ လုံး သတ်မှတ်ပါ</div><div class="mute small">จำไว้ ใช้ทุกครั้งที่เปลี่ยนคนใช้เครื่อง</div>`
+      : `<div style="font-size:56px">🔐</div><div class="h2">ใส่ PIN อีกครั้ง</div><div class="my">ထပ်ရိုက်ပါ</div>`;
+    h=`<div class="row" style="padding-top:12px">${back}</div><div class="center">${title}</div>
+      <div class="pinbox" id="pb">${[0,1,2,3].map(i=>`<i class="${A.pin.length>i?"f":""}"></i>`).join("")}</div>
+      <div class="mute small center" style="color:var(--red);min-height:20px">${esc(A.err)}</div>
+      <div class="keypad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button onclick="key('${k}')">${k}</button>`).join("")}</div>
+      ${A.mode==="pin"?`<div class="mute small center" style="margin-top:16px">ลืม PIN? แจ้ง HR ให้รีเซ็ต PIN · <span class="my">PIN မေ့ရင် HR ကို ပြောပါ</span></div>
+        <div class="mute small center" style="margin-top:6px">โทรศัพท์เครื่องนี้ผูกกับบัญชีนี้ คนอื่นต้องใช้โทรศัพท์ของตัวเอง</div>`:""}`;
+  } else if(A.mode==="code"||A.mode==="clogin"){
+    h=`<div class="row" style="padding-top:12px">${back}<div class="h2" style="margin:0">รหัสพนักงาน · <span class="my">ဝန်ထမ်းနံပါတ်</span></div></div>
+      <div class="center" style="margin:6px 0 4px"><div style="display:flex;justify-content:center">${mascot("think",84)}</div></div>
+      <div class="card"><div class="my">သင့် ဝန်ထမ်းနံပါတ်ကို ထည့်ပါ</div><div class="mute small">ใส่รหัสพนักงานของคุณ ระบบจะเช็กว่ามีบัญชีแล้วหรือยัง</div>
+      <input type="text" id="lc" inputmode="numeric" autocomplete="off" maxlength="20" value="${esc(A.form.code)}" style="margin-top:10px;font-size:24px;font-weight:700;letter-spacing:.06em;text-align:center"
+        oninput="A.form.code=this.value.replace(/\\s/g,'').toUpperCase();document.getElementById('chk').disabled=!/^[0-9A-Za-z-]{3,20}$/.test(A.form.code)" onkeydown="if(event.key==='Enter')checkCode()">
+      <div class="mute small" style="color:var(--red);min-height:18px;margin-top:6px">${esc(A.err)}</div></div>
+      <button class="btn" id="chk" onclick="checkCode()" ${/^[0-9A-Za-z-]{3,20}$/.test(A.form.code)?"":"disabled"}>${A.busy?"กำลังเช็ก…":UI.next[0]+" / "+UI.next[1]}</button>`;
+  } else if(A.mode==="cpin"){
+    h=`<div class="row" style="padding-top:12px"><button class="x" onclick="authGo('code')">‹</button></div><div class="center"><div style="display:flex;justify-content:center">${mascot("happy",84)}</div><div class="h2">รหัส ${esc(A.form.code)}</div><div class="small" style="color:var(--green-d);font-weight:700">มีบัญชีแล้ว · <span class="my">အကောင့် ရှိပြီးသား</span></div><div class="my">PIN နံပါတ် ရိုက်ပါ</div><div class="mute small">ใส่ PIN 4 หลักที่ตั้งไว้ตอนสมัคร</div></div>
+      <div class="pinbox" id="pb">${[0,1,2,3].map(i=>`<i class="${A.pin.length>i?"f":""}"></i>`).join("")}</div>
+      <div class="mute small center" style="color:var(--red);min-height:20px">${esc(A.err)}</div>
+      <div class="keypad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button onclick="key('${k}')">${k}</button>`).join("")}</div>`;
+  } else if(A.mode==="import"){
+    h=`<div class="row" style="padding-top:12px">${back}<div class="h2" style="margin:0">ย้ายจากเครื่องเก่า</div></div>
+      <div class="card"><div class="my">ဖုန်းဟောင်းက "ရွှေ့ရန်ကုဒ်" ကို ဒီမှာ ထည့်ပါ</div>
+      <div class="mute small">ที่เครื่องเก่า: โปรไฟล์ > ย้ายเครื่อง > คัดลอกรหัส แล้ววางที่นี่</div>
+      <textarea id="tc" rows="4" style="width:100%;margin-top:10px;font:inherit;font-size:13px;border:2px solid var(--line);border-radius:14px;padding:10px"></textarea>
+      <div class="mute small" style="color:var(--red)">${esc(A.err)}</div></div>
+      <button class="btn" onclick="doImport()">📲 นำเข้า / ထည့်မယ်</button>`;
+  }
+  app.innerHTML=`<main>${h}</main>`;
+}
+window.authGo = m => { A.mode=m; A.pin=""; A.err=""; renderAuth(); if(m==="code"){ const i=document.getElementById("lc"); if(i) i.focus(); } };
+/* employee code decides the path: account on this phone -> PIN; account in the cloud -> cloud PIN; none -> sign-up form */
+window.checkCode = async () => {
+  if(A.busy) return; const code=(A.form.code||"").trim().toUpperCase(); A.form.code=code;
+  if(!/^[0-9A-Z-]{3,20}$/.test(code)){ A.err=CLOUD_ERR.code; return renderAuth(); }
+  if(DB.profiles[code]){ A.sel=code; return authGo("pin"); }
+  if(CLOUD){ A.busy=true; renderAuth(); let r=null;
+    try{ r=await rpc("account_status",{p_code:code}); }catch(e){ r={offline:true}; } A.busy=false;
+    if(r&&r.exists){ A.mode="cpin"; A.pin=""; A.err=""; return renderAuth(); }
+    if(r&&r.error){ A.err=CLOUD_ERR[r.error]||CLOUD_ERR.error; return renderAuth(); }
+    A.mode="new"; A.err=r&&r.offline?"ตอนนี้ต่อระบบไม่ได้ สมัครในเครื่องไปก่อน ระบบจะส่งข้อมูลให้เองเมื่อออนไลน์":""; return renderAuth(); }
+  A.mode="new"; A.err=""; renderAuth(); };
+window.pickAcct = c => { A.sel=c; authGo("pin"); };
+window.fset = (k,v) => { A.form[k]=v; if(k==="gender"&&!A.form.avatar) A.form.avatar = v==="f"?"👩":"👨"; renderAuth(); };
+const newOk = () => A.form.gender && A.form.name.trim() && /^[0-9A-Za-z-]{3,20}$/.test(A.form.code) && (!CLOUD || A.form.consent);
+window.chkNew = () => { const b=document.getElementById("go"); if(b) b.disabled=!newOk(); };
+window.newNext = () => { if(DB.profiles[A.form.code]){ A.err="รหัสนี้มีบัญชีในเครื่องแล้ว ให้เลือกจากรายชื่อ"; return renderAuth(); }
+  A.mode="setpin"; A.pin=""; A.err=""; renderAuth(); };
+window.key = async k => {
+  if(k==="⌫"){ A.pin=A.pin.slice(0,-1); return renderAuth(); }
+  if(A.pin.length>=4 || A.busy) return; A.pin+=k; A.err=""; renderAuth();
+  if(A.pin.length<4) return;
+  if(A.mode==="setpin"){ A.first=A.pin; A.mode="confirm"; A.pin=""; return renderAuth(); }
+  if(A.mode==="confirm"){
+    if(A.pin!==A.first){ A.mode="setpin"; A.pin=""; A.err="PIN ไม่ตรงกัน ลองใหม่"; renderAuth(); return shakePin(); }
+    const f=A.form; A.busy=true; let token="";
+    if(CLOUD){ try{ const r=await rpc("register",{p_code:f.code,p_nickname:f.name.trim(),p_gender:f.gender,p_avatar:f.avatar||"",p_pin:A.pin,p_consent:!!f.consent});
+        if(r&&r.error){ A.busy=false; A.mode=r.error==="exists"?"cpin":"new"; A.pin=""; A.err=CLOUD_ERR[r.error]||CLOUD_ERR.error; return renderAuth(); }
+        token=r.token; }catch(e){ var pend={pin:A.pin,consent:!!f.consent}; } }
+    const ph=await hashPin(f.code,A.pin); A.busy=false;
+    S=Object.assign(BLANK(),{gender:f.gender,name:f.name.trim(),code:f.code,avatar:f.avatar||(f.gender==="f"?"👩":"👨"),token});
+    S.pin=ph; if(typeof pend!=="undefined"&&pend){ S.pend=pend; S.dirty=true; } save(); A={mode:"",sel:"",pin:"",first:"",form:{gender:"",name:"",code:"",avatar:""},err:""};
+    ownOnly(); tab="home"; render(); if(S.pend) toast("ยังต่อระบบไม่ได้ เรียนต่อได้เลย ระบบจะส่งข้อมูลให้เองเมื่อออนไลน์"); return confetti(); }
+  if(A.mode==="cpin"){ A.busy=true; const x=await cloudLogin(A.form.code,A.pin); A.busy=false;
+    if(!x.ok){ A.pin=""; A.err=CLOUD_ERR[x.error]||CLOUD_ERR.error; renderAuth(); return shakePin(); }
+    const pr=x.r.profile; const ph=await hashPin(pr.code,A.pin);
+    S=Object.assign(BLANK(), DB.profiles[pr.code]||{}, {code:pr.code,name:pr.nickname,gender:pr.gender,avatar:pr.avatar||(pr.gender==="f"?"👩":"👨"),pin:ph,token:x.r.token});
+    mergeState(x.r.state); save(); A={mode:"",sel:"",pin:"",first:"",form:{gender:"",name:"",code:"",avatar:""},err:""};
+    ownOnly(); tab="home"; render(); toast("เข้าสู่ระบบแล้ว ดึงความก้าวหน้าจากระบบแล้ว"); return doSync(); }
+  if(A.mode==="pin"){ const p=DB.profiles[A.sel]; A.busy=true; const ok=await hashPin(p.code,A.pin)===p.pin; A.busy=false;
+    if(ok){ const pin=A.pin; S=Object.assign(BLANK(),p); save(); A.mode=""; A.pin=""; tab="home"; render();
+      if(CLOUD && !S.token){ const me=S; cloudLogin(me.code,pin).then(x=>{ if(x.ok){ me.token=x.r.token; if(S===me){ mergeState(x.r.state); save(); render(); } doSync(); } }); }
+      else if(S.dirty) doSync();
+      return; }
+    A.pin=""; A.err="PIN ไม่ถูกต้อง · မှားနေပါတယ်"; renderAuth(); shakePin(); }
+};
+function shakePin(){ const b=document.getElementById("pb"); if(b){ b.classList.add("err"); } sfx(false); }
+window.doImport = () => { const o=readTransfer(document.getElementById("tc").value);
+  if(!o){ A.err="รหัสไม่ถูกต้อง ลองคัดลอกใหม่อีกครั้ง"; return renderAuth(); }
+  DB.profiles[o.code]=o; save(); A.sel=o.code; toast("นำเข้าแล้ว ใส่ PIN เดิมเพื่อเข้าใช้"); authGo("pin"); };
+let outArm=false;
+window.logout = async () => {
+  if(CLOUD && S.dirty){ await doSync(); if(S.dirty){ toast("ยังส่งข้อมูลล่าสุดไม่สำเร็จ ต่ออินเทอร์เน็ตก่อนแล้วลองใหม่"); return; } }
+  if(!outArm){ outArm=true; toast(CLOUD?"กดอีกครั้งเพื่อออกจากเครื่องนี้ (ข้อมูลยังอยู่ในระบบ เข้าใหม่ได้ด้วยรหัสพนักงาน + PIN)":"กดอีกครั้งเพื่อยืนยัน"); setTimeout(()=>outArm=false,4000); return; }
+  outArm=false; const t=S.token; if(CLOUD&&t) rpc("logout",{p_token:t}).catch(()=>{});
+  if(CLOUD){ delete DB.profiles[S.code]; } S=null; DB.current=""; try{ localStorage.setItem(PKEY, JSON.stringify(DB)); }catch(e){} A={mode:"",sel:"",pin:"",first:"",form:{gender:"",name:"",code:"",avatar:""},err:""}; tab="home"; render(); };
+/* one phone = one owner: keep only the signed-in person's data on this phone */
+function ownOnly(){ if(!S) return; Object.keys(DB.profiles).forEach(c=>{ if(c!==S.code) delete DB.profiles[c]; }); save(); }
+function kicked(){ const n=S&&S.name; if(S) delete DB.profiles[S.code]; S=null; DB.current=""; try{ localStorage.setItem(PKEY, JSON.stringify(DB)); }catch(e){}
+  A={mode:"welcome",sel:"",pin:"",first:"",form:{gender:"",name:"",code:"",avatar:""},err:""}; tab="home"; render();
+  toast("ต้องเข้าสู่ระบบใหม่: บัญชี "+(n||"")+" ถูกเข้าใช้จากโทรศัพท์เครื่องอื่น หรือ HR รีเซ็ต PIN · ပြန်ဝင်ပါ"); }
+
+/* ---------------- Fun: sounds, confetti, XP ---------------- */
+let AC=null;
+function sfx(ok){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const notes = ok ? [660,880,1320] : [300,220];
+  notes.forEach((f,i)=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type=ok?"triangle":"sawtooth"; o.frequency.value=f;
+    const t0=AC.currentTime+i*0.09; g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(ok?0.18:0.08,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.18);
+    o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0+0.2); }); }catch(e){} }
+function confetti(){ const c=document.createElement("div"); c.className="confetti";
+  const cols=["#d7141e","#0a55b5","#ffc20e","#ffffff","#ef3b44","#4c8fe8"];
+  c.innerHTML=Array.from({length:70},()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*.5}s"></i>`).join("");
+  document.body.appendChild(c); setTimeout(()=>c.remove(),3800); }
+function xpFly(n){ const d=document.createElement("div"); d.className="xpfly"; d.textContent= typeof n==="number" ? "+"+n+" XP" : n; document.body.appendChild(d); setTimeout(()=>d.remove(),1200); }
+
+/* ---------------- Views ---------------- */
+const GOAL=20; // daily XP goal
+const todayXP = () => (S.dayxp||{})[today()]||0;
+function addXP(n){ S.xp+=n; S.dayxp=S.dayxp||{}; S.dayxp[today()]=todayXP()+n; if(!S.days.includes(today())) S.days.push(today()); }
+function nextLesson(){ return Object.keys(LESSONS).map(Number).find(d=>!S.done[d]) || null; }
+const MASCOT_LINES = [
+  ["ဒီနေ့လည်း အတူတူ လေ့ကျင့်ကြရအောင်!","วันนี้มาฝึกด้วยกันนะ!"],
+  ["တစ်နေ့ ၅ မိနစ်ဆိုရင် ရပါပြီ","แค่วันละ 5 นาทีก็พอ"],
+  ["မှားလည်း ရပါတယ်၊ ပြောကြည့်ပါ","ผิดได้ ไม่เป็นไร ลองพูดดู"],
+];
+function viewHome(){
+  const n=nextLesson(); const doneCount=Object.keys(S.done).length;
+  const lastDone = Object.entries(S.done).sort((a,b)=>b[1].date.localeCompare(a[1].date))[0];
+  const mis = lastDone ? LESSONS[lastDone[0]].mission : null;
+  const misDone = lastDone && S.missions[lastDone[0]];
+  const ml = MASCOT_LINES[new Date().getDate()%MASCOT_LINES.length];
+  const pct = Math.min(100, Math.round(todayXP()/GOAL*100));
+  return `
+   <div class="card hero">
+     <div class="row">
+       <div class="grow"><div class="my">မင်္ဂလာပါ ${esc(S.name||"")} 👋</div>
+         <div class="big th">สวัสดี${P()}</div>
+         <div class="row" style="margin-top:8px;gap:14px;font-size:15px">
+           <div>🔥 <b>${streak()}</b> <span class="my small">${UI.streak[0]}</span></div>
+           <div>🏆 <span class="my small">${UI.level[0]}</span> <b>${level()}</b></div></div></div>
+       <div class="ring" style="--p:${pct}"><div>${todayXP()}<br><span style="font-size:10px;font-weight:600">/${GOAL} XP</span></div></div>
+     </div>
+     <div class="bar" style="margin-top:12px;background:rgba(255,255,255,.3)"><i style="width:${(S.xp%50)*2}%;background:#fff"></i></div>
+     <div class="small" style="margin-top:4px">${UI.level[1]} ${level()} · ${S.xp%50}/50 XP</div>
+   </div>
+   <div class="mascot"><div class="m">${mascot(pct>=100?"cheer":"happy",78)}</div><div class="say"><div class="my">${ml[0]}</div><div class="mute small">${ml[1]}</div></div></div>
+   ${n?`<div class="card next-card">
+     <div class="row"><div class="node" style="width:60px;height:60px;font-size:24px;--c:${UNIT_COL[LESSONS[n].module-1]}">${n}</div>
+     <div class="grow"><div class="mute small">วันที่ ${n} · Module ${LESSONS[n].module}</div>
+     <div style="font-weight:700;font-size:19px">${LESSONS[n].title.th}</div><div class="my small">${LESSONS[n].title.my}</div></div></div>
+     <div style="margin-top:12px"><button class="btn" onclick="openLesson(${n})">${icon("play")} ${UI.start[0]} / ${UI.start[1]}</button></div>
+   </div>`:`<div class="card center"><div style="font-size:48px">🎉</div><div class="my">ယနေ့အတွက် သင်ခန်းစာများ ပြီးပါပြီ</div><div class="mute">เรียนบทที่มีครบแล้ว ลองทบทวนหรือฝึกพูดเพิ่ม</div></div>`}
+   ${mis?`<div class="card">
+     <div class="row"><div style="font-size:34px">🎯</div><div class="grow">${t("mission")}</div></div>
+     <div class="my" style="margin-top:8px">${mis.my}</div><div class="mute small">${mis.th}</div>
+     <div style="margin-top:12px">${misDone?`<div class="fb ok center">✅ ${UI.mdone[0]}</div>`:
+       `<button class="btn amber" onclick="missionDone(${lastDone[0]})">✅ ${UI.mdone[0]} (+5 XP)</button>`}</div>
+   </div>`:""}
+   ${doneCount?`<button class="btn ghost" onclick="openReview()">🔁 ${UI.review[0]}</button>`:""}
+   <div class="warn" style="margin-top:14px">⚠ ต้นแบบ: ภาษาพม่าและคำอ่านยังรอล่ามตรวจ · เสียงเป็นเสียง AI (MakHam TTS) ควรให้คนไทยฟังตรวจก่อนใช้จริง</div>`;
+}
+window.missionDone = d => { S.missions[d]=today(); addXP(5); save(); const b=checkBadges(); cloudSync(); render(); sfx(true); xpFly(5); if(b.length) toast("ได้ป้ายใหม่ "+b.map(x=>x.e).join(" ")); };
+
+const UNIT_COL=["#d7141e","#0a55b5","#e0a100","#0f8a8a","#7a3fd1"];
+function viewLessons(){
+  const cur=nextLesson(); const X=[0,46,70,46,0,-46,-70,-46];
+  return `<div class="h2">${UI.lessons[0]} <span class="mute small">${UI.lessons[1]} · 30 วัน</span></div>
+   ${MODULES.map((m,mi)=>`<div class="unit" style="background:${UNIT_COL[mi%5]}">Module ${m.n} · <span class="my">${m.my}</span><div class="small" style="opacity:.9;font-weight:600">${m.th}</div></div>
+     <div class="path">${range(m.days[0],m.days[1]).map((d,k)=>{ const L=LESSONS[d], done=S.done[d], isCur=d===cur;
+       const cls = !L?"lock":isCur?"cur":"";
+       return `<div style="transform:translateX(${X[k%8]}px);display:flex;flex-direction:column;align-items:center">
+         ${isCur?`<div class="start-tip">START</div>`:""}
+         <button class="node ${cls}" style="--c:${UNIT_COL[mi%5]}" ${L?`onclick="openLesson(${d})"`:`onclick="toast('🔒 ${OUTLINE[d]} · เร็ว ๆ นี้')"`}>
+           ${done?icon("star"):!L?icon("lock"):d}${done&&done.score===done.total?`<span class="st">👑</span>`:""}
+           <span class="lbl">${L?L.title.th:("วันที่ "+d)}</span></button></div>`; }).join("")}</div>`).join("")}
+   <div style="height:20px"></div>`;
+}
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+
+function viewProgress(){
+  const done=Object.keys(S.done).length;
+  const last28 = range(0,27).map(i=>{ const d=new Date(); d.setDate(d.getDate()-27+i); return ymd(d); });
+  return `<div class="h2">${UI.progress[0]} <span class="mute small">${UI.progress[1]}</span></div>
+   <div class="card"><div class="row"><div class="grow"><b>${done}</b> / 30 <span class="my small">သင်ခန်းစာ</span></div><div>${Math.round(done/30*100)}%</div></div>
+     <div class="bar" style="margin-top:8px"><i style="width:${done/30*100}%"></i></div></div>
+   <div class="card"><div class="my">ပြီးခဲ့သော ၄ ပတ်</div><div class="mute small">วันที่เรียนใน 4 สัปดาห์ล่าสุด</div>
+     <div class="cal">${last28.map(d=>`<i class="${S.days.includes(d)?"on":""}" title="${d}"></i>`).join("")}</div></div>
+   <div class="card"><div class="my">အမှတ်</div><div class="mute small">คะแนนท้ายบท</div>
+     ${Object.entries(S.done).map(([d,r])=>`<div class="row" style="margin-top:8px"><div class="grow">วันที่ ${d} · ${LESSONS[d].title.th}</div><b>${r.score}/${r.total}</b></div>`).join("")||`<div class="mute">ยังไม่มี</div>`}
+   </div>
+   <div class="card"><div class="my">တံဆိပ်များ</div><div class="mute small">ป้ายรางวัล</div>
+     ${BADGES.map(b=>`<div class="badge ${S.badges.includes(b.id)?"":"off"}"><span class="e">${b.e}</span><span class="my">${b.my}</span><span class="mute">${b.th}</span></div>`).join("")}</div>`;
+}
+
+function resultCode(){
+  const parts=[`EMP:${S.code||"-"}`, `XP:${S.xp}`, `ST:${streak()}`, `DAYS:${S.days.length}`];
+  Object.entries(S.done).forEach(([d,r])=>parts.push(`L${d}:${r.score}/${r.total}`));
+  parts.push(`M:${Object.keys(S.missions).length}`, `D:${today()}`);
+  return parts.join("|");
+}
+function viewProfile(){
+  return `<div class="h2">${UI.profile[0]} <span class="mute small">${UI.profile[1]}</span></div>
+   <div class="card"><div class="row"><div style="font-size:48px">${S.avatar||"🙂"}</div>
+     <div class="grow"><div class="h2" style="margin:0">${esc(S.name||"-")}</div><div class="mute">รหัส ${esc(S.code||"-")} · ${P()}</div></div></div>
+     <div class="row" style="margin-top:12px;gap:16px"><div>💎 ${S.xp} XP</div><div>🏆 ${UI.level[0]} ${level()}</div><div>🔥 ${streak()}</div></div>
+     <div style="margin-top:12px"><button class="btn ghost" onclick="logout()">${icon("logout")} <span class="my">ဒီဖုန်းက ထွက်မယ်</span> / ออกจากเครื่องนี้ (ย้ายไปเครื่องใหม่)</button></div></div>
+   ${CLOUD?`<div class="card"><div class="my">မှတ်တမ်း သိမ်းဆည်းမှု</div><div class="mute small">การบันทึกข้อมูล</div>
+     <div style="margin-top:8px">${S.pend?"⏳ รอส่งข้อมูลสมัครเข้าระบบ (จะส่งเองเมื่อออนไลน์)":!S.token?"⚠️ ยังไม่ได้เชื่อมระบบ (ออกจากระบบแล้วเข้าใหม่ด้วย PIN)":S.dirty?"⏳ รอซิงก์ (จะส่งเมื่อมีอินเทอร์เน็ต)":S.syncedAt?"☁️ ซิงก์แล้ว "+new Date(S.syncedAt).toLocaleString("th-TH",{dateStyle:"short",timeStyle:"short"}):"☁️ เชื่อมระบบแล้ว"}</div>
+     <div class="mute small" style="margin-top:4px">เปลี่ยนเครื่องได้: กด "เข้าสู่ระบบ" แล้วใส่รหัสพนักงาน + PIN</div>
+     <button class="btn ghost" style="margin-top:10px" onclick="cloudSync(true);toast('กำลังซิงก์…');setTimeout(render,1500)">${icon("refresh")} ซิงก์ตอนนี้</button></div>`:""}
+   <div class="card" style="${CLOUD?"display:none":""}"><div class="my">ဖုန်းအသစ်ကို ရွှေ့ရန်</div><div class="mute small">ย้ายเครื่อง: คัดลอกรหัสนี้ไปวางในเครื่องใหม่ (หน้าแรก > ย้ายจากเครื่องเก่า) ใช้ PIN เดิม</div>
+     <button class="btn ghost" style="margin-top:10px" onclick="copyXfer()">📲 คัดลอกรหัสย้ายเครื่อง</button>
+     <div id="xf" style="display:none;font-family:monospace;font-size:11px;background:var(--bg);padding:8px;border-radius:8px;margin-top:8px;word-break:break-all;user-select:all"></div></div>
+   <div class="card" style="${CLOUD?"display:none":""}"><div class="my">HR ကို ရလဒ်ပို့ရန်</div><div class="mute small">กดปุ่ม ระบบจะคัดลอกรหัสผลการเรียน แล้วเปิดแบบฟอร์ม ให้วางรหัสในช่องแรก</div>
+     <div style="font-family:monospace;font-size:12px;background:var(--bg);padding:8px;border-radius:8px;margin:8px 0;word-break:break-all">${esc(resultCode())}</div>
+     <button class="btn" onclick="sendHR()">📋 1. ကူးယူ / คัดลอกรหัส</button>
+     ${CONFIG.FORMS_URL?`<a class="btn amber" style="margin-top:12px;text-decoration:none" href="${esc(CONFIG.FORMS_URL)}" target="_blank" rel="noopener">📤 2. ${UI.send[0]}</a>`:`<div class="mute small" style="margin-top:8px">ลิงก์แบบฟอร์มจะแสดงที่นี่เมื่อ HR ใส่ลิงก์ Microsoft Forms</div>`}</div>
+   <div class="card"><div class="my">အသံ</div><div class="mute small">เสียงที่ใช้ในบทเรียน</div>
+     ${(()=>{const a=audioStatus(); return `<div class="small" style="margin:8px 0">เสียงไทยในเครื่อง: <b>${a.voice?esc(a.voice):"ไม่พบ"}</b> ${a.good?"✅ เป็นเสียงธรรมชาติ":a.voice?"(เสียงพื้นฐาน)":""}<br>ตอนนี้ใช้: <b>${a.using==="device"?"เสียงของเครื่อง":"ไฟล์เสียง AI"}</b></div>`;})()}
+     <div class="seg">${[["auto","อัตโนมัติ"],["device","เสียงเครื่อง"],["ai","ไฟล์ AI"]].map(([k,l])=>`<button class="opt ${voiceMode()===k?"sel":""}" style="min-height:48px;padding:8px 4px" onclick="setVoice('${k}')">${l}</button>`).join("")}</div>
+     <button class="btn ghost" style="margin-top:10px" onclick="say('สวัสดี${P()} วันนี้เป็นไงบ้าง')">🔊 ทดสอบ / စမ်းကြည့်</button>
+     <details class="small" style="margin-top:10px"><summary>อยากได้เสียงที่เป็นธรรมชาติขึ้น</summary>
+       <p>คอมพิวเตอร์: เปิดเว็บด้วย <b>Microsoft Edge</b> จะได้เสียง Premwadee/Niwat (Natural) ฟรี</p>
+       <p>Android: ตั้งค่า > ระบบ > ภาษา > เอาต์พุตการอ่านออกเสียง > เลือก Google > ติดตั้งเสียงภาษาไทย</p>
+       <p>iPhone: ตั้งค่า > การช่วยการเข้าถึง > เนื้อหาที่พูด > เสียง > ไทย > ดาวน์โหลดเสียงแบบ "ปรับปรุง" (Enhanced)</p>
+       <p>ตรวจว่าไม่ได้ปิดเสียงเครื่องหรือเปิดโหมดเงียบ</p></details></div>
+   <div class="card"><div class="mute small">ตั้งค่า</div>
+     <div class="seg" style="margin-top:8px">
+       <button class="opt ${S.gender==="m"?"sel":""}" onclick="setG('m')">👨 ครับ</button>
+       <button class="opt ${S.gender==="f"?"sel":""}" onclick="setG('f')">👩 ค่ะ</button></div>
+     <div style="margin-top:12px"><button class="btn ghost" onclick="go('review')">🔍 หน้าตรวจภาษา (สำหรับล่าม/HR)</button></div>
+     <div style="margin-top:12px"><button class="btn ghost" onclick="resetAll()">🗑️ ลบบัญชีนี้ออกจากเครื่อง</button></div>
+     <div class="mute small center" style="margin-top:10px">v${CONFIG.VERSION}</div></div>`;
+}
+window.setG = g => { S.gender=g; save(); render(); };
+window.setVoice = m => { S.voiceMode=m; save(); render(); setTimeout(()=>say("สวัสดี"+P()),100); };
+window.copyXfer = async () => { const c=transferCode();
+  try{ await navigator.clipboard.writeText(c); toast("คัดลอกแล้ว / ကူးယူပြီးပါပြီ"); }catch(e){ toast("คัดลอกไม่ได้ ให้กดค้างที่รหัสด้านล่างเพื่อคัดลอก"); }
+  const b=document.getElementById("xf"); if(b){ b.textContent=c; b.style.display="block"; } };
+let resetArm=false;
+window.resetAll = () => { if(!resetArm){ resetArm=true; toast("กดอีกครั้งเพื่อลบบัญชีนี้ออกจากเครื่อง"); setTimeout(()=>resetArm=false,4000); return; }
+  delete DB.profiles[S.code]; S=null; DB.current=""; try{ localStorage.setItem(PKEY, JSON.stringify(DB)); localStorage.removeItem(KEY); }catch(e){} A.mode=""; render(); };
+window.sendHR = async () => {
+  const code=resultCode();
+  try{ await navigator.clipboard.writeText(code); toast("คัดลอกแล้ว / ကူးယူပြီးပါပြီ"); }catch(e){ toast("คัดลอกไม่ได้ ให้กดค้างที่รหัสเพื่อคัดลอก"); }
+  if(!CONFIG.FORMS_URL) toast("HR ยังไม่ได้ใส่ลิงก์ Microsoft Forms");
+};
+
+/* ---------------- Interpreter review page ---------------- */
+const MY_EXTRA = [
+  ["สร้างบัญชี","အကောင့်သစ် ဖွင့်မယ်"],["ย้ายจากเครื่องเก่า","ဖုန်းဟောင်းက ရွှေ့မယ်"],["ใครกำลังเรียน?","ဘယ်သူ သင်မလဲ"],
+  ["เพิ่มบัญชี","အကောင့်သစ်"],["สร้างบัญชี (หัวข้อ)","အကောင့်ဖွင့်"],["เลือกรูปประจำตัว","ပုံ ရွေးပါ"],
+  ["ใส่ PIN 4 หลัก","PIN နံပါတ် ရိုက်ပါ"],["ตั้ง PIN 4 หลัก","PIN ၄ လုံး သတ်မှတ်ပါ"],["ใส่ PIN อีกครั้ง","ထပ်ရိုက်ပါ"],
+  ["PIN ไม่ถูกต้อง","မှားနေပါတယ်"],["วางรหัสย้ายเครื่องจากเครื่องเก่า","ဖုန်းဟောင်းက \"ရွှေ့ရန်ကုဒ်\" ကို ဒီမှာ ထည့်ပါ"],
+  ["นำเข้า","ထည့်မယ်"],["ออกจากระบบ","ထွက်မယ်"],["ย้ายเครื่อง","ဖုန်းအသစ်ကို ရွှေ့ရန်"],["กดไมค์แล้วพูด","နှိပ်ပြီး ပြောပါ"],
+  ["เยี่ยมมาก!","အရမ်းကောင်းတယ်! 🎉"],["ดีแล้ว ลองอีกครั้งให้ชัดขึ้น","ကောင်းတယ်၊ နောက်တစ်ခါ ထပ်ပြောကြည့်"],
+  ["ใกล้แล้ว ฟังแล้วพูดอีกครั้ง","နီးပါပြီ၊ နားထောင်ပြီး ထပ်ပြောပါ"],["ลองใหม่อีกครั้งนะ","ထပ်ကြိုးစားကြည့်ပါ"],
+];
+function reviewItems(){
+  const items=[];
+  Object.entries(UI).forEach(([k,v])=>items.push({id:"ui."+k, th:v[1], my:v[0], kind:"ปุ่ม/ข้อความ"}));
+  MODULES.forEach(m=>items.push({id:"mod."+m.n, th:m.th, my:m.my, kind:"ชื่อ Module"}));
+  Object.entries(LESSONS).forEach(([d,L])=>{
+    items.push({id:`L${d}.title`, th:L.title.th, my:L.title.my, kind:`วัน ${d} ชื่อบท`});
+    items.push({id:`L${d}.goal`, th:L.goal.th, my:L.goal.my, kind:`วัน ${d} เป้าหมาย`});
+    if(L.formula) items.push({id:`L${d}.formula`, th:L.formula.th, my:L.formula.my, kind:`วัน ${d} สูตรประโยค`});
+    L.vocab.forEach((v,i)=>{ items.push({id:`L${d}.v${i}.my`, th:v.th, my:v.my, kind:`วัน ${d} คำแปล`});
+                             items.push({id:`L${d}.v${i}.pron`, th:v.th+"  ("+v.rom+")", my:v.pron, kind:`วัน ${d} คำอ่าน`, say:v.th}); });
+    L.sentences.forEach((s,i)=>items.push({id:`L${d}.s${i}`, th:s.th, my:s.my, kind:`วัน ${d} ประโยค`, say:s.th}));
+    L.dialogue.forEach((s,i)=>items.push({id:`L${d}.d${i}`, th:s.th, my:s.my, kind:`วัน ${d} บทสนทนา`, say:s.th}));
+    L.practice.concat(L.quiz).forEach((q,i)=>{ if(q.my) items.push({id:`L${d}.p${i}`, th:q.th, my:q.my, kind:`วัน ${d} แบบฝึก`}); if(q.q) items.push({id:`L${d}.q${i}`, th:q.q.th, my:q.q.my, kind:`วัน ${d} คำถาม`}); });
+    items.push({id:`L${d}.mission`, th:L.mission.th, my:L.mission.my, kind:`วัน ${d} ภารกิจ`});
+  });
+  Object.entries(WHO).forEach(([k,v])=>items.push({id:"who."+k, th:v[1], my:v[0], kind:"ชื่อผู้พูด"}));
+  BADGES.forEach(b=>items.push({id:"badge."+b.id, th:b.th, my:b.my, kind:"ป้ายรางวัล"}));
+  MASCOT_LINES.forEach((m,i)=>items.push({id:"mascot."+i, th:m[1], my:m[0], kind:"ข้อความตัวการ์ตูน"}));
+  MY_EXTRA.forEach((m,i)=>items.push({id:"x."+i, th:m[0], my:m[1], kind:"บัญชี/ฝึกพูด"}));
+  return items;
+}
+function viewReview(){
+  const it=reviewItems(); const ok=it.filter(x=>S.reviewNotes[x.id]?.ok).length;
+  return `<div class="h2">หน้าตรวจภาษาพม่า</div>
+   <div class="warn">ข้อความพม่าทั้งหมด ${it.length} รายการเป็นร่างที่ยังไม่ได้ตรวจ ให้ล่ามติ๊ก ✓ เมื่อถูก หรือพิมพ์คำที่ถูกในช่อง แล้วกด "คัดลอกผลตรวจ" ส่งให้ HR · ตรวจแล้ว ${ok}/${it.length}</div>
+   <button class="btn ghost" onclick="copyReview()">📋 คัดลอกผลตรวจ</button>
+   <table class="rv" style="margin-top:10px">${it.map(x=>`<tr>
+     <td style="width:34px"><input type="checkbox" ${S.reviewNotes[x.id]?.ok?"checked":""} onchange="rvOk('${x.id}',this.checked)"></td>
+     <td><div class="mute small">${x.kind} · ${x.id}</div><div class="th">${esc(x.th)} ${x.say?`<button onclick='say(${JSON.stringify(x.say)})'>🔊</button>`:""}</div>
+       <div class="my" style="font-size:17px">${esc(x.my)}</div>
+       <textarea rows="1" placeholder="แก้เป็น…" onchange="rvFix('${x.id}',this.value)">${esc(S.reviewNotes[x.id]?.fix||"")}</textarea></td></tr>`).join("")}</table>`;
+}
+window.rvOk=(id,v)=>{ S.reviewNotes[id]=Object.assign(S.reviewNotes[id]||{}, {ok:v}); save(); };
+window.rvFix=(id,v)=>{ S.reviewNotes[id]=Object.assign(S.reviewNotes[id]||{}, {fix:v}); save(); };
+window.copyReview = async () => {
+  const rows=reviewItems().map(x=>{ const n=S.reviewNotes[x.id]||{}; return [x.id, x.th, x.my, n.ok?"OK":"", n.fix||""].join("\t"); });
+  const txt="id\tthai\tburmese_draft\tok\tfix\n"+rows.join("\n");
+  try{ await navigator.clipboard.writeText(txt); toast("คัดลอกแล้ว วางลง Excel ได้"); }catch(e){ toast("คัดลอกไม่ได้"); }
+};
+
+/* ---------------- Lesson player ---------------- */
+let LP=null;
+window.openLesson = d => {
+  const L=LESSONS[d]; const steps=[];
+  steps.push({k:"intro"});
+  L.vocab.forEach((v,i)=>steps.push({k:"vocab",i}));
+  steps.push({k:"sent"}); steps.push({k:"dialog"});
+  L.practice.forEach((q,i)=>steps.push({k:"q",q,phase:"practice"}));
+  L.quiz.forEach((q,i)=>steps.push({k:"q",q,phase:"quiz"}));
+  steps.push({k:"end"});
+  LP={d,L,steps,i:0,score:0,total:L.quiz.length,answered:false,combo:0,left(){ return this.steps.slice(this.i).filter(x=>x.retry).length; }};
+  drawStep();
+};
+window.openReview = () => {
+  const pool=[]; Object.keys(S.done).forEach(d=>LESSONS[d].vocab.forEach(v=>pool.push(v)));
+  const pick=shuffle(pool).slice(0,5);
+  const qs=pick.map(v=>{ const others=shuffle(pool.filter(x=>x!==v)).slice(0,2); const opts=shuffle([v,...others]);
+    return {type:"pick", say:v.th, opts:opts.map(o=>({e:o.e,l:o.th})), a:opts.indexOf(v)}; });
+  LP={d:null,L:{title:{th:"ทบทวน",my:"ပြန်နွှေး"}},steps:[...qs.map(q=>({k:"q",q,phase:"review"})),{k:"end"}],i:0,score:0,total:qs.length,answered:false,review:true,combo:0,left(){ return this.steps.slice(this.i).filter(x=>x.retry).length; }};
+  drawStep();
+};
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function drawStep(){
+  const {L,steps,i}=LP; const st=steps[i]; LP.answered=false; LP.sel=null; LP.order=[];
+  let body="", foot=`<button class="btn" onclick="nextStep()">${UI.next[0]} / ${UI.next[1]}</button>`;
+  if(st.k==="intro"){
+    body=`<div class="card center" style="margin-top:20px"><div class="mute">วันที่ ${LP.d}</div>
+      <div class="h2">${L.title.th}</div><div class="my">${L.title.my}</div></div>
+      <div class="card"><div class="mute small">🎯 เป้าหมาย</div><div class="my">${L.goal.my}</div><div class="mute small">${L.goal.th}</div></div>
+      ${L.formula?`<div class="card"><div class="mute small">🧩 สูตรประโยค</div><div class="th" style="font-weight:700">${mine(L.formula.th)}</div><div class="my small">${L.formula.my.replace("ခရပ်",PP())}</div></div>`:""}`;
+  }
+  else if(st.k==="vocab"){
+    const v=L.vocab[st.i];
+    body=`<div class="step-label">${t1("vocab")} ${st.i+1}/${L.vocab.length}</div>
+     <div class="card vcard">${scene(v.e,((L.module||1)-1)+st.i)}<div class="thw">${v.th}</div><div class="rom">${v.rom}</div>
+       <div class="pron my">🗣️ ${v.pron}</div><div class="mean my">${v.my}</div>
+       <div class="audio">${sayBtn(v.th)}${sayBtn(v.th,"slow")}</div></div>`;
+    setTimeout(()=>say(v.th),250);
+  }
+  else if(st.k==="sent"){
+    body=`<div class="step-label">${t1("sent")}</div>${L.sentences.map(s=>{const th=s.me?mine(s.th):s.th;
+      return `<div class="card row">${sayBtn(th,"sm")}<div class="grow"><div class="th" style="font-weight:600">${th}</div><div class="my small">${s.my}</div></div></div>`;}).join("")}`;
+  }
+  else if(st.k==="dialog"){
+    const lines=L.dialogue.map(x=>({who:x.who, th:x.who==="me"?mine(x.th):x.th, my:x.my}));
+    LP.dlg={lines, i:0, tok:(LP.dlg?LP.dlg.tok:0)+1, playing:false};
+    const other=(lines.find(x=>x.who!=="me")||{who:"boss"}).who;
+    body=`<div class="step-label">${t1("dialog")}</div>
+     <div class="stage" id="stage">${sceneBg()}
+       <div class="sb" id="sb"><div class="th sb-th">แตะ ▶ เพื่อฟังบทสนทนา</div><div class="my small sb-my"></div></div>
+       <div class="actor L" id="actL" data-who="${other}">${actorArt(other)}<div class="nm my">${WHO[other][0]} · ${WHO[other][1]}</div></div>
+       <div class="actor R" id="actR" data-who="me">${actorArt("me")}<div class="nm my">${WHO.me[0]} · ${WHO.me[1]}</div></div>
+     </div>
+     <div class="dctl"><button class="abtn sm" id="dplay" onclick="dlgToggle()" aria-label="play">${icon("play")}</button>
+       <button class="abtn sm slow" onclick="dlgRestart()" aria-label="replay">${icon("refresh")}</button>
+       <div class="mute small grow">เล่นเสียงทีละประโยคอัตโนมัติ แตะประโยคไหนเพื่อฟังซ้ำได้ · <span class="my">စာကြောင်းကို နှိပ်ပြီး ပြန်နားထောင်ပါ</span></div></div>
+     <div id="dlines">${lines.map((x,k)=>`<div class="line hid ${x.who==="me"?"me":""}" id="dl${k}" onclick="dlgLine(${k})"><div>${x.who==="me"?(S.avatar||"🙂"):x.who==="boss"?mascot("happy",40):"🧑‍🦱"}</div>
+       <div class="bubble"><div class="who my">${WHO[x.who][0]} · ${WHO[x.who][1]}</div><div class="th" style="font-weight:600">${x.th}</div><div class="my small">${x.my}</div></div></div>`).join("")}</div>`;
+    setTimeout(()=>dlgPlay(),450);
+  }
+  else if(st.k==="q"){ ({body,foot}=drawQ(st)); }
+  else if(st.k==="end"){ return finishLesson(); }
+  const pct=Math.round(i/(steps.length-1)*100);
+  let pl=document.querySelector(".player"); if(!pl){ pl=document.createElement("div"); pl.className="player"; document.body.appendChild(pl); }
+  pl.innerHTML=`<div class="ptop"><button class="x" onclick="closePlayer()" aria-label="close">${icon("x")}</button><div class="bar grow glow"><i style="width:${pct}%"></i></div>
+      ${LP.combo>=2?`<span class="combo">🔥${LP.combo}</span>`:""}${LP.left()?`<span class="left" title="ข้อที่ต้องแก้">🔁${LP.left()}</span>`:""}</div>
+    <div class="pbody">${body}</div><div class="pfoot" id="pfoot">${foot}</div>`;
+  pl.querySelector(".pbody").scrollTop=0;
+}
+window.closePlayer=()=>{ if(LP&&LP.dlg) LP.dlg.tok++; document.querySelector(".player")?.remove(); stopAudio(); LP=null; render(); };
+
+/* wrong answers come back at the end of the lesson until they are answered correctly */
+function requeue(st){ const copy=Object.assign({},st,{retry:true}); const end=LP.steps.length-1; LP.steps.splice(end,0,copy); }
+
+function drawQ(st){
+  const q=st.q; const head = st.phase==="quiz"?t1("quiz"):st.phase==="review"?t1("review"):t1("practice");
+  let body=`<div class="step-label">${head} ${st.retry?`<span class="retry">🔁 <span class="my">ထပ်ကြိုးစား</span> · ลองอีกครั้ง</span>`:""}</div>`,
+      foot=`<button class="btn" id="chk" disabled onclick="checkQ()">${UI.check[0]} / ${UI.check[1]}</button>`;
+  if(q.type==="pick"){
+    const s=mine(q.say); const order=st.retry?shuffle(q.opts.map((o,k)=>k)):q.opts.map((o,k)=>k);
+    body+=`<div class="card center">${t("pick")}<div class="audio">${sayBtn(s)}${sayBtn(s,"slow")}</div></div>
+     <div class="opts">${order.map(k=>{const o=q.opts[k]; return `<button class="opt" data-k="${k}" onclick="sel(${k})"><span class="e">${o.e}</span><span class="th">${o.l}</span></button>`;}).join("")}</div>`;
+    setTimeout(()=>say(s),250);
+  } else if(q.type==="reply"){
+    const order=st.retry?shuffle(q.opts.map((o,k)=>k)):q.opts.map((o,k)=>k);
+    body+=`<div class="card"><div class="row">${sayBtn(q.say,"sm")}<div class="grow"><div class="my">${q.q.my}</div><div class="mute small">${q.q.th}</div></div></div></div>
+     <div class="opts one">${order.map(k=>{const o=q.opts[k]; return `<div class="row"><button class="opt grow" data-k="${k}" onclick="sel(${k})"><span class="th" style="font-weight:600">${mine(o)}</span></button>${sayBtn(mine(o),"sm")}</div>`;}).join("")}</div>`;
+    setTimeout(()=>say(q.say),250);
+  } else if(q.type==="particle"){
+    body+=`<div class="card center">${t("particle")}<div class="thw th" style="font-size:28px;font-weight:700;margin-top:10px">สวัสดี ___</div></div>
+     <div class="opts">${["ครับ","ค่ะ"].map((o,k)=>`<button class="opt" data-k="${k}" onclick="sel(${k})"><span class="e">${k?"👩":"👨"}</span><span class="th">${o}</span></button>`).join("")}</div>`;
+    q.a = S.gender==="f"?1:0;
+  } else if(q.type==="order"){
+    const words=shuffle(q.words.map(mine));
+    LP.bank=words.map((w,k)=>({w,k,used:false}));
+    body+=`<div class="card">${t("order")}<div style="margin-top:8px">${sayBtn(mine(q.answer).replace(/ /g,""),"sm")}</div></div>
+     <div class="chips ans" id="ans"></div><div class="chips" id="bank"></div>`;
+    setTimeout(drawChips,0);
+  } else if(q.type==="speak"){
+    const s=mine(q.th); LP.target=s; LP.tries=0; LP.best=0; LP.heardOnce=false;
+    const mode=speakMode(); LP.smode=mode;
+    body+=`<div class="card center speakcard">${t("speak")}<div class="th" style="font-size:26px;font-weight:700;margin-top:10px">${s}</div><div class="my small">${q.my}</div>
+      <div class="audio">${sayBtn(s)}${sayBtn(s,"slow")}</div>
+      ${mode==="sr"?`<button class="mic" id="mic" onclick="listen()" aria-label="mic">${icon("mic")}</button><div class="my small">နှိပ်ပြီး ကျယ်ကျယ် ပြောပါ</div><div class="mute small">กดไมค์แล้วพูดให้ชัด ต้องได้อย่างน้อย ⭐⭐ ถึงจะไปต่อได้</div><div id="sr"></div>`
+        :`<div class="nomic">🎙️ ${micReason()}</div>
+          <button class="mic" id="mic" onclick="manualSpeak()">🗣️</button><div class="my small">နားထောင်ပြီး ကျယ်ကျယ် လိုက်ပြောပါ</div><div class="mute small">ฟังก่อน แล้วกดปุ่มและพูดออกเสียงดัง ๆ ตามจังหวะ</div><div id="sr"></div>`}</div>`;
+    foot=`<button class="btn" id="spk" disabled onclick="speakNext()">${UI.cont[0]} / ${UI.cont[1]}</button>`;
+    setTimeout(()=>say(s,true),250);
+  }
+  return {body,foot};
+}
+/* ---- speaking check: browser speech recognition (th-TH) ----
+   Chrome/Android and Safari/iPhone send the voice clip to Google/Apple to turn it into text.
+   Nothing is stored by this app; only the star score is kept.
+   The microphone is blocked inside the claude.ai preview: there the app falls back to guided speaking. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let MIC_BLOCK = "";
+function micPolicyOK(){ try{ return !document.featurePolicy || document.featurePolicy.allowsFeature("microphone"); }catch(e){ return true; } }
+function speakMode(){ return SR && micPolicyOK() && !MIC_BLOCK ? "sr" : "manual"; }
+function micReason(){
+  if(!SR) return "เบราว์เซอร์นี้ฟังเสียงพูดไม่ได้ (แนะนำ Chrome หรือ Safari)";
+  if(!micPolicyOK()) return "หน้านี้เปิดผ่านหน้าพรีวิว ซึ่งปิดไมโครโฟนไว้ เมื่อขึ้นเว็บจริงจะฟังและให้ดาวได้";
+  if(MIC_BLOCK==="denied") return "ไมโครโฟนถูกปิด กรุณาอนุญาตไมโครโฟนในเบราว์เซอร์";
+  return "ฟังเสียงพูดไม่ได้ตอนนี้ (อินเทอร์เน็ตหรือระบบฟังเสียงมีปัญหา)";
+}
+const normTh = x => String(x).replace(/[\s.,!?ๆ"'/]/g,"").replace(/ค่ะ|คะ|ครับ|คับ/g,"");
+function lev(a,b){ a=[...a]; b=[...b]; const d=Array.from({length:a.length+1},(_,i)=>[i]); for(let j=1;j<=b.length;j++) d[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; }
+function speakScore(heard, target){ const t=normTh(target); if(!t) return 0;
+  const alts = Array.isArray(heard)?heard:[heard]; return Math.max(...alts.map(x=>{ const hh=normTh(x); return Math.max(0,1-lev(hh,t)/Math.max(t.length,1)); })); }
+window.listen = () => {
+  if(!SR || LP.listening) return; let r; try{ r=new SR(); }catch(e){ MIC_BLOCK="error"; return drawStep(); }
+  r.lang="th-TH"; r.interimResults=false; r.maxAlternatives=5; LP.listening=true; LP.gotResult=false;
+  const mic=document.getElementById("mic"); mic&&mic.classList.add("on");
+  document.getElementById("sr").innerHTML=`<div class="mute small" style="margin-top:6px">กำลังฟัง… · <span class="my">နားထောင်နေတယ်…</span></div>`;
+  stopAudio();
+  r.onresult = e => { LP.gotResult=true; const alts=[...e.results[0]].map(a=>a.transcript); gradeSpeech(alts); };
+  r.onerror = e => {
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ MIC_BLOCK= micPolicyOK()?"denied":"policy"; toast("ใช้ไมโครโฟนไม่ได้ เปลี่ยนเป็นโหมดพูดตาม"); return drawStep(); }
+    if(e.error==="network"||e.error==="audio-capture"){ LP.srErr=(LP.srErr||0)+1; if(LP.srErr>=2){ MIC_BLOCK="error"; return drawStep(); } }
+    document.getElementById("sr").innerHTML=`<div class="mute small" style="margin-top:6px">ไม่ได้ยินเสียง ลองกดไมค์แล้วพูดดัง ๆ อีกครั้ง</div>`; };
+  r.onend = () => { if(LP){ LP.listening=false; } mic&&mic.classList.remove("on"); };
+  try{ r.start(); }catch(e){ LP.listening=false; mic&&mic.classList.remove("on"); }
+};
+function gradeSpeech(alts){
+  const sc = speakScore(alts, LP.target); const stars = sc>=.85?3: sc>=.6?2: sc>=.3?1:0;
+  LP.tries++; LP.best=Math.max(LP.best,stars);
+  const best = alts[0]||"";
+  const key = LP.d+":"+LP.target; S.speak=S.speak||{}; if(stars>(S.speak[key]||0)){ S.speak[key]=stars; cloudSync(); } save();
+  const pass = LP.best>=2;
+  const msg = stars===3?["အရမ်းကောင်းတယ်! 🎉","เยี่ยมมาก!"]: stars===2?["ကောင်းတယ်! ဆက်သွားလို့ ရပြီ","ดีแล้ว ไปต่อได้"]: stars===1?["နီးပါပြီ၊ နားထောင်ပြီး ထပ်ပြောပါ","ใกล้แล้ว ฟังแล้วพูดอีกครั้ง"]:["ထပ်ကြိုးစားကြည့်ပါ","ลองใหม่อีกครั้งนะ"];
+  document.getElementById("sr").innerHTML = `<div class="stars pop">${icon("star").repeat(stars)}${icon("star","off").repeat(3-stars)}</div>
+    <div class="heard small"><span class="mute">เว็บได้ยินว่า:</span> <b class="th">${esc(best)||"-"}</b></div>
+    <div class="my" style="margin-top:6px">${msg[0]}</div><div class="mute small">${msg[1]}</div>
+    ${!pass&&LP.tries>=3?`<button class="btn ghost" style="margin-top:10px" onclick="speakSkip()">⏭ ข้ามไปก่อน (จะกลับมาฝึกท้ายบท)</button>`:""}`;
+  sfx(stars>=2); if(stars===3) confetti();
+  const b=document.getElementById("spk"); if(b) b.disabled=!pass;
+  if(!pass && stars<2) setTimeout(()=>say(LP.target,true),700);
+}
+// guided speaking when the mic cannot be used: listen first, then speak along a timer, then self-check
+window.manualSpeak = () => {
+  if(LP.busy) return; LP.busy=true; stopAudio();
+  const ms = Math.max(1800, [...normTh(LP.target)].length*170);
+  const box=document.getElementById("sr"), mic=document.getElementById("mic"); mic.classList.add("on");
+  box.innerHTML=`<div class="mute small" style="margin-top:8px">พูดตอนนี้เลย! · <span class="my">အခု ပြောပါ!</span></div><div class="bar" style="margin-top:8px"><i id="tbar" style="width:0;transition:width ${ms}ms linear"></i></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ const t=document.getElementById("tbar"); if(t) t.style.width="100%"; }));
+  setTimeout(()=>{ LP.busy=false; mic.classList.remove("on"); LP.tries++;
+    box.innerHTML=`<div class="my" style="margin-top:10px">ပြောနိုင်ခဲ့လား</div><div class="mute small">พูดได้ชัดไหม? ลองฟังตัวอย่างอีกครั้งเทียบกับที่พูด</div>
+      <div class="seg" style="margin-top:8px"><button class="opt" onclick="selfRate(true)">✅ พูดได้แล้ว</button><button class="opt" onclick="selfRate(false)">🔁 ขอพูดอีก</button></div>`;
+  }, ms);
+};
+window.selfRate = ok => { if(ok){ document.getElementById("spk").disabled=false; sfx(true); speakNext(); } else { say(LP.target,true); document.getElementById("sr").innerHTML=""; } };
+window.speakSkip = () => { const st=LP.steps[LP.i]; if(!st.retry) requeue(st); LP.combo=0; nextStep(); };
+window.speakNext = () => { if(LP.best>=2 || LP.smode==="manual") LP.combo++; nextStep(); };
+window.speakScore = speakScore;
+
+function drawChips(){
+  const a=document.getElementById("ans"), b=document.getElementById("bank"); if(!a) return;
+  a.innerHTML=LP.order.map((k,idx)=>`<button class="chip" onclick="unpick(${idx})">${LP.bank[k].w}</button>`).join("");
+  b.innerHTML=LP.bank.map((c,k)=>c.used?`<span class="chip" style="visibility:hidden">${c.w}</span>`:`<button class="chip" onclick="pickChip(${k})">${c.w}</button>`).join("");
+  document.getElementById("chk").disabled = LP.order.length!==LP.bank.length;
+}
+window.pickChip=k=>{ if(LP.answered) return; LP.bank[k].used=true; LP.order.push(k); say(LP.bank[k].w); drawChips(); };
+window.unpick=idx=>{ if(LP.answered) return; const k=LP.order.splice(idx,1)[0]; LP.bank[k].used=false; drawChips(); };
+window.sel=k=>{ if(LP.answered) return; LP.sel=k; document.querySelectorAll(".opt[data-k]").forEach(e=>e.classList.toggle("sel",+e.dataset.k===k)); document.getElementById("chk").disabled=false; };
+const PRAISE=[["မှန်တယ်! 🎉","ถูกต้อง!"],["တော်လိုက်တာ! ✨","เก่งมาก!"],["ဆက်လုပ်! 💪","ไปต่อเลย!"]];
+window.checkQ=()=>{
+  const st=LP.steps[LP.i], q=st.q; let ok, correctText="";
+  if(q.type==="order"){ const got=LP.order.map(k=>LP.bank[k].w).join(" "); ok = got===mine(q.answer); correctText=mine(q.answer); }
+  else { ok = LP.sel===q.a;
+    document.querySelectorAll(".opt[data-k]").forEach(e=>{ const k=+e.dataset.k; e.classList.remove("sel"); if(k===q.a) e.classList.add("ok"); else if(k===LP.sel) e.classList.add("bad"); });
+    correctText = q.type==="reply"?mine(q.opts[q.a]): q.type==="particle"?["ครับ","ค่ะ"][q.a]: q.opts[q.a].l; }
+  LP.answered=true;
+  if(ok && !st.retry && (st.phase==="quiz"||st.phase==="review")) LP.score++;
+  if(ok){ LP.combo++; } else { LP.combo=0; requeue(st); }
+  const f=document.getElementById("pfoot"); const pr=PRAISE[Math.floor(Math.random()*PRAISE.length)];
+  f.className="pfoot sheet "+(ok?"ok":"bad");
+  f.innerHTML=`<div class="row"><div class="sheet-ic">${icon(ok?"check":"x")}</div><div class="grow">
+     ${ok?`<div class="sheet-t my">${pr[0]}</div><div class="small">${pr[1]}${LP.combo>=3?` · 🔥 ถูกติดกัน ${LP.combo} ข้อ`:""}</div>`
+        :`<div class="sheet-t my">${UI.wrong[0]}</div><div class="small">คำตอบที่ถูก · จะกลับมาให้ทำอีกครั้งท้ายบท</div><div class="th" style="font-size:20px;font-weight:700">${correctText} <button onclick='say(${JSON.stringify(correctText)})'>🔊</button></div>`}
+   </div></div>
+   <div style="margin-top:12px"><button class="btn ${ok?"":"red"}" onclick="nextStep()">${UI.cont[0]} / ${UI.cont[1]}</button></div>`;
+  sfx(ok); if(ok&&LP.combo>0&&LP.combo%3===0) xpFly("🔥"+LP.combo); if(!ok) setTimeout(()=>say(correctText),350);
+};
+/* ---------- animated dialogue: characters act the lines out, audio plays line by line ---------- */
+function sceneBg(){ return `<svg class="scene-bg" viewBox="0 0 200 150" preserveAspectRatio="none" aria-hidden="true">
+  <rect x="10" y="18" width="180" height="5" rx="2.5" fill="#fff" opacity=".75"/><rect x="10" y="56" width="180" height="5" rx="2.5" fill="#fff" opacity=".75"/>
+  <g opacity=".45"><rect x="16" y="4" width="14" height="14" rx="3" fill="#f9c5c8"/><rect x="34" y="8" width="10" height="10" rx="2" fill="#fff"/><rect x="58" y="5" width="12" height="13" rx="3" fill="#c6d8f5"/><rect x="128" y="6" width="12" height="12" rx="3" fill="#ffe39a"/><rect x="150" y="3" width="14" height="15" rx="3" fill="#fff"/><rect x="170" y="7" width="12" height="11" rx="3" fill="#f9c5c8"/>
+  <rect x="18" y="40" width="12" height="16" rx="3" fill="#fff"/><rect x="34" y="44" width="14" height="12" rx="3" fill="#ffe39a"/><rect x="140" y="42" width="14" height="14" rx="3" fill="#c6d8f5"/><rect x="160" y="46" width="12" height="10" rx="3" fill="#fff"/></g>
+  <rect x="0" y="112" width="200" height="38" fill="#fff" opacity=".5"/></svg>`; }
+function actorArt(who){
+  if(who==="boss") return `<div class="art">${mascot("happy",104)}</div>`;
+  if(who==="cust") return `<div class="art emo">🧑‍🦱<span class="tag">🛒</span></div>`;
+  return `<div class="art emo">${S.avatar||(S.gender==="f"?"👩":"👨")}</div>`;
+}
+function dlgShow(k){ const d=LP&&LP.dlg; if(!d) return; const x=d.lines[k]; if(!x) return;
+  const el=document.getElementById("dl"+k); if(el){ el.classList.remove("hid"); document.querySelectorAll("#dlines .line.now").forEach(n=>n.classList.remove("now")); el.classList.add("now"); }
+  const sb=document.getElementById("sb"); if(sb){ sb.className="sb on "+(x.who==="me"?"r":"l"); sb.querySelector(".sb-th").textContent=x.th; sb.querySelector(".sb-my").textContent=x.my; }
+  const L_=document.getElementById("actL"), R_=document.getElementById("actR");
+  if(x.who!=="me" && L_ && L_.dataset.who!==x.who){ L_.dataset.who=x.who; L_.innerHTML=actorArt(x.who)+`<div class="nm my">${WHO[x.who][0]} · ${WHO[x.who][1]}</div>`; }
+  if(L_) L_.classList.toggle("talk",x.who!=="me"); if(R_) R_.classList.toggle("talk",x.who==="me");
+  const pb=document.querySelector(".player .pbody"); if(pb&&el) pb.scrollTo({top:el.offsetTop-pb.clientHeight+el.offsetHeight+20,behavior:"smooth"}); }
+function dlgIdle(){ ["actL","actR"].forEach(id=>{ const a=document.getElementById(id); if(a) a.classList.remove("talk"); });
+  const b=document.getElementById("dplay"); if(b) b.innerHTML=icon("play"); }
+window.dlgPlay = async () => { const d=LP&&LP.dlg; if(!d||d.playing) return; if(d.i>=d.lines.length) d.i=0;
+  d.playing=true; const tok=++d.tok; const b=document.getElementById("dplay"); if(b) b.innerHTML=`<svg class="i" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`;
+  while(LP && LP.dlg===d && d.tok===tok && d.i<d.lines.length){ dlgShow(d.i); await sayWait(d.lines[d.i].th); if(!(LP&&LP.dlg===d&&d.tok===tok)) return; d.i++; await new Promise(r=>setTimeout(r,450)); }
+  if(LP&&LP.dlg===d&&d.tok===tok){ d.playing=false; dlgIdle(); d.lines.forEach((_,k)=>{ const e=document.getElementById("dl"+k); if(e) e.classList.remove("hid"); }); } };
+window.dlgPause = () => { const d=LP&&LP.dlg; if(!d) return; d.tok++; d.playing=false; stopAudio(); dlgIdle(); };
+window.dlgToggle = () => { const d=LP&&LP.dlg; if(!d) return; d.playing ? dlgPause() : dlgPlay(); };
+window.dlgRestart = () => { const d=LP&&LP.dlg; if(!d) return; dlgPause(); d.i=0; document.querySelectorAll("#dlines .line").forEach(e=>e.classList.add("hid")); dlgPlay(); };
+window.dlgLine = k => { const d=LP&&LP.dlg; if(!d) return; dlgPause(); dlgShow(k); sayWait(d.lines[k].th).then(()=>{ if(LP&&LP.dlg===d&&!d.playing) dlgIdle(); }); };
+window.nextStep=()=>{ if(LP&&LP.dlg){ LP.dlg.tok++; LP.dlg=null; stopAudio(); } LP.i++; drawStep(); };
+
+function finishLesson(){
+  const {d,L,score,total,review}=LP; let gain;
+  if(review){ gain=score*2; }
+  else { const prev=S.done[d]; gain = prev?score*2:10+score*2;
+    S.done[d]={score: Math.max(score, prev?.score||0), total, date:today()}; }
+  addXP(gain);
+  save(); const nb=checkBadges(); cloudSync(true); setTimeout(()=>{ confetti(); sfx(true); },150);
+  const pl=document.querySelector(".player");
+  pl.innerHTML=`<div class="pbody center" style="padding-top:40px">
+    <div style="display:flex;justify-content:center">${mascot("cheer",140)}</div>
+    <div class="h2 my">${review?"ပြန်နွှေးပြီးပါပြီ":UI.done[0]}</div><div class="mute">${review?"ทบทวนเสร็จแล้ว":UI.done[1]}</div>
+    <div class="card"><div class="row" style="justify-content:space-around">
+      <div><div style="font-size:28px;font-weight:700">${score}/${total}</div><div class="my small">အမှတ်</div><div class="mute small">ถูกตั้งแต่ครั้งแรก</div></div>
+      <div><div style="font-size:28px;font-weight:700;color:var(--green)">+${gain}</div><div class="small">XP</div></div>
+      <div><div style="font-size:28px;font-weight:700">🔥${streak()}</div><div class="my small">${UI.streak[0]}</div></div></div></div>
+    ${nb.length?`<div class="card"><div class="my">တံဆိပ်အသစ် ရပြီ! · ได้ป้ายใหม่</div>${nb.map(b=>`<div class="badge"><span class="e">${b.e}</span><span class="my">${b.my}</span></div>`).join("")}</div>`:""}
+    ${!review?`<div class="card" style="text-align:left"><div class="row"><div style="font-size:30px">🎯</div><div class="grow">${t("mission")}</div></div>
+      <div class="my" style="margin-top:6px">${L.mission.my}</div><div class="mute small">${L.mission.th}</div></div>`:""}
+    <div class="my small mute">အမှားလုပ်လည်း ရပါတယ်၊ ပြန်သင်ရင် ပိုကောင်းလာမယ် · ผิดได้ ไม่เป็นไร</div>
+    </div><div class="pfoot"><button class="btn" onclick="closePlayer()">${UI.cont[0]} / ${UI.cont[1]}</button></div>`;
+}
+
+render();
+if(S&&S.dirty) setTimeout(doSync,1200);
+</script>
+</body>
+</html>

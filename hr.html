@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thai Talk · HR Dashboard</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d7141e">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* HR dashboard, same system as the learner app: cream canvas, deep jade, mango accent, Anuphan type */
+@font-face{font-family:"Anuphan Local";font-weight:400;font-display:swap;src:url(fonts/anuphan-thai-400-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Anuphan Local";font-weight:600;font-display:swap;src:url(fonts/anuphan-thai-600-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Anuphan Local";font-weight:700 900;font-display:swap;src:url(fonts/anuphan-thai-700-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"Anuphan Local";font-weight:400;font-display:swap;src:url(fonts/anuphan-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Anuphan Local";font-weight:600;font-display:swap;src:url(fonts/anuphan-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Anuphan Local";font-weight:700 900;font-display:swap;src:url(fonts/anuphan-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{--g:#0a55b5;--gd:#073f87;--gl:#e3edfb;--v:#6d5cf0;--vl:#eeebff;--a:#ffc20e;--al:#fff6d6;--r:#d7141e;--rl:#fde6e7;--ink:#16213a;--mute:#5f6b7d;--line:#e3e6ec;--bg:#f6f7fa;--card:#fff;--hover:#f9fafc;
+  --sh:0 1px 2px rgba(22,33,58,.05),0 8px 24px rgba(22,33,58,.07);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--g:#4c8fe8;--gd:#2a66b8;--gl:#172a47;--vl:#25214a;--al:#3a2d12;--rl:#3d1824;--ink:#eef2f8;--mute:#9eabbd;--line:#2a3448;--bg:#0f1522;--card:#182033;--hover:#1c2539;
+  --sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font-family:"Anuphan Local","Anuphan",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{background:linear-gradient(140deg,#b8101a,#d7141e 50%,#ec2a33);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 30px -14px rgba(215,20,30,.6)}
+header h1{font-size:19px;margin:0;flex:1;font-weight:800;letter-spacing:-.01em}header h1 small{font-weight:600;opacity:.8;font-size:14px;margin-left:6px}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:12px;padding:8px 14px;font:inherit;cursor:pointer}
+main{max-width:1180px;margin:0 auto;padding:22px 20px}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:18px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:16px;position:relative;overflow:hidden}
+.kpi .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--gl);color:var(--gd);margin-bottom:8px}
+.kpi:nth-child(2) .ic{background:var(--al);color:#b45309}.kpi:nth-child(1) .ic{background:var(--rl);color:var(--r)}.kpi:nth-child(3) .ic,.kpi:nth-child(6) .ic{background:var(--vl);color:var(--v)}.kpi:nth-child(5) .ic{background:var(--rl);color:var(--r)}
+.kpi .ic svg{width:22px;height:22px}
+.kpi .n{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi .l{color:var(--mute);font-size:13px}
+.kpi .s{font-size:12px;color:var(--gd);font-weight:600}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+input,select{font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input:focus,select:focus{outline:0;border-color:var(--g)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:var(--g);color:#fff;cursor:pointer;box-shadow:0 3px 0 var(--gd);display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gd)}
+.btn svg{width:18px;height:18px}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}.btn.sm{padding:6px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;padding:8px;border-bottom:2px solid var(--line);cursor:pointer;white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}tr:hover td{background:var(--hover)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}.on{background:var(--gl);color:var(--gd)}.off{background:var(--line);color:var(--mute)}.lock{background:var(--rl);color:var(--r)}
+.bars .b{display:flex;align-items:center;gap:10px;margin:8px 0}.bars .t{width:220px;font-size:13px}.bars .bar{flex:1;height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.bars .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),#4c8fe8);border-radius:999px}.bars .v{width:70px;text-align:right;font-size:13px;font-weight:700}
+.login{max-width:400px;margin:50px auto;text-align:left}.login input{width:100%;margin:6px 0 12px}
+.err{color:var(--r);font-size:14px;min-height:20px}.mute{color:var(--mute);font-size:13px}
+.note{background:var(--al);border-radius:14px;padding:10px 14px;font-size:13px}
+.av{line-height:0}
+.fe{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em}.fe svg{width:100%;height:100%}
+@media (max-width:640px){.bars .t{width:120px}header h1 small{display:none}}
+</style>
+</head>
+<body>
+<header><div class="av" id="hav"></div><h1>Thai Talk, Better Work<small>HR Dashboard</small></h1><span id="who" class="mute" style="color:#fff"></span><button id="out" style="display:none" onclick="logout()">ออกจากระบบ</button></header>
+<main id="m"></main>
+<script src="config.js?v=8"></script>
+<script src="data.js?v=8"></script>
+<script src="fe.js?v=8"></script>
+<script src="ui.js?v=8"></script>
+<script src="xlsx.full.min.js"></script>
+<script>
+const C = window.TTBW_CONFIG||{}; const BASE=(C.SUPABASE_URL||"").replace(/\/+$/,""), KEY=C.SUPABASE_ANON_KEY||"";
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let TOKEN=sessionStorage.getItem("ttbw_hr_token")||"", EMAIL=sessionStorage.getItem("ttbw_hr_email")||"", ROWS=[], RES=[], SORT={k:"code",d:1}, Q="";
+async function signIn(email,password){
+  const r=await fetch(BASE+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error_description||j.msg||"เข้าสู่ระบบไม่สำเร็จ"); return j.access_token;
+}
+async function rpc(fn,args){
+  const r=await fetch(BASE+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+TOKEN,"Content-Type":"application/json"},body:JSON.stringify(args||{})});
+  if(r.status===401){ logout(); throw new Error("หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่"); }
+  const t=await r.text(); const j=t?JSON.parse(t):null; if(!r.ok) throw new Error((j&&j.message)||("http "+r.status)); return j;
+}
+function viewLogin(msg){
+  $("#out").style.display="none"; $("#who").textContent="";
+  if(!BASE||!KEY){ $("#m").innerHTML=`<div class="card login"><h2>ยังไม่ได้ตั้งค่า</h2><p class="mute">ใส่ SUPABASE_URL และ SUPABASE_ANON_KEY ในไฟล์ config.js ก่อน</p></div>`; return; }
+  $("#m").innerHTML=`<div class="card login"><h2 style="margin-top:0">เข้าสู่ระบบ HR</h2><div class="mute">ใช้บัญชี HR ที่สร้างไว้ใน Supabase (Authentication &gt; Users)</div>
+    <div style="margin-top:14px">อีเมล</div><input id="em" type="email" autocomplete="username" value="${esc(EMAIL)}">
+    <div>รหัสผ่าน</div><input id="pw" type="password" autocomplete="current-password">
+    <div class="err" id="er">${esc(msg||"")}</div><button class="btn" style="width:100%" onclick="doLogin()">เข้าสู่ระบบ</button></div>`;
+  $("#pw").addEventListener("keydown",e=>{ if(e.key==="Enter") doLogin(); });
+}
+async function doLogin(){
+  const em=$("#em").value.trim(), pw=$("#pw").value; $("#er").textContent="กำลังเข้าสู่ระบบ…";
+  try{ TOKEN=await signIn(em,pw); EMAIL=em; sessionStorage.setItem("ttbw_hr_token",TOKEN); sessionStorage.setItem("ttbw_hr_email",em);
+    const ok=await rpc("is_hr"); if(!ok){ TOKEN=""; sessionStorage.removeItem("ttbw_hr_token"); return viewLogin("บัญชีนี้ยังไม่ได้อยู่ในรายชื่อ HR (ตาราง hr_admins)"); }
+    load(); }catch(e){ $("#er").textContent=e.message; }
+}
+function logout(){ TOKEN=""; sessionStorage.removeItem("ttbw_hr_token"); viewLogin(); }
+async function load(){
+  $("#out").style.display=""; $("#who").textContent=EMAIL;
+  $("#m").innerHTML=`<div class="card">กำลังโหลดข้อมูล…</div>`;
+  try{ [ROWS,RES]=await Promise.all([rpc("hr_dashboard"),rpc("hr_lesson_results")]); draw(); }
+  catch(e){ $("#m").innerHTML=`<div class="card"><div class="err">${esc(e.message)}</div><button class="btn" onclick="load()">ลองใหม่</button></div>`; }
+}
+const days=ts=>ts?(Date.now()-new Date(ts).getTime())/864e5:1e9;
+const fmt=ts=>ts?new Date(ts).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short"}):"-";
+const KI={"👥":"users","🔥":"flame","📚":"book","🎯":"target","⚡":"bolt","🎤":"mic"};
+function kpis(){
+  const n=ROWS.length, act7=ROWS.filter(r=>days(r.last_seen)<=7).length, scores=ROWS.map(r=>r.avg_score).filter(x=>x!=null);
+  const avgL=n?ROWS.reduce((a,r)=>a+r.lessons_done,0)/n:0, avgS=scores.length?scores.reduce((a,b)=>a+ +b,0)/scores.length:null;
+  const st3=ROWS.filter(r=>r.streak>=3).length, stars=ROWS.reduce((a,r)=>a+r.speak_stars,0), totalLessons=Object.keys(LESSONS).length;
+  return [["👥",n,"พนักงานที่ลงทะเบียน",""],["🔥",act7,"ใช้งานใน 7 วันล่าสุด",n?Math.round(act7/n*100)+"% ของทั้งหมด":""],
+    ["📚",avgL.toFixed(1),"บทเรียนที่จบเฉลี่ย/คน","จากบทที่เปิดแล้ว "+totalLessons+" บท"],["🎯",avgS==null?"-":avgS.toFixed(0)+"%","คะแนนท้ายบทเฉลี่ย","นับข้อที่ถูกตั้งแต่ครั้งแรก"],
+    ["⚡",st3,"เรียนต่อเนื่อง ≥ 3 วัน",""],["🎤",stars,"ดาวฝึกพูดรวม",""]];
+}
+function draw(){
+  const rows=ROWS.filter(r=>!Q||(r.code+" "+r.nickname).toLowerCase().includes(Q.toLowerCase()))
+    .sort((a,b)=>{ const x=a[SORT.k],y=b[SORT.k]; return (x>y?1:x<y?-1:0)*SORT.d; });
+  const per=Object.keys(LESSONS).map(d=>{ const done=RES.filter(r=>r.lesson==d); const avg=done.length?done.reduce((a,r)=>a+r.score/Math.max(r.total,1),0)/done.length*100:null;
+    return {d,title:LESSONS[d].title.th,n:done.length,avg}; });
+  const H=[["code","รหัสพนักงาน"],["nickname","ชื่อ"],["active","สถานะ"],["xp","XP"],["streak","ต่อเนื่อง"],["days_active","วันที่เรียน"],["lessons_done","บทที่จบ"],["avg_score","คะแนนเฉลี่ย"],["speak_stars","ดาวพูด"],["last_seen","ใช้งานล่าสุด"]];
+  $("#m").innerHTML=`
+   <div class="kpis">${kpis().map(([i,n,l,s])=>`<div class="kpi"><div class="ic">${icon(KI[i]||"sparkle")}</div><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("")}</div>
+   <div class="card"><div class="row"><b style="flex:1">การเรียนจบรายบท</b><span class="mute">จำนวนคนที่จบ · คะแนนเฉลี่ย</span></div>
+     <div class="bars">${per.map(p=>`<div class="b"><div class="t">วันที่ ${p.d} · ${esc(p.title)}</div><div class="bar"><i style="width:${ROWS.length?p.n/ROWS.length*100:0}%"></i></div><div class="v">${p.n}/${ROWS.length}</div><div class="v">${p.avg==null?"-":p.avg.toFixed(0)+"%"}</div></div>`).join("")}</div></div>
+   <div class="card"><div class="row" style="margin-bottom:10px"><b style="flex:1">รายชื่อพนักงาน (${rows.length})</b>
+       <input placeholder="ค้นหารหัสหรือชื่อ" value="${esc(Q)}" oninput="Q=this.value;draw();this.focus();this.setSelectionRange(this.value.length,this.value.length)">
+       <button class="btn ghost" onclick="load()">${icon("refresh")} รีเฟรช</button><button class="btn" onclick="exportXlsx()">${icon("download")} ส่งออก Excel</button></div>
+     <div style="overflow:auto"><table><tr>${H.map(([k,l])=>`<th onclick="SORT={k:'${k}',d:SORT.k==='${k}'?-SORT.d:1};draw()">${l}${SORT.k===k?(SORT.d>0?" ▲":" ▼"):""}</th>`).join("")}<th></th></tr>
+     ${rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.nickname)} <span class="mute">(${r.gender==="f"?"หญิง":"ชาย"})</span></td>
+       <td>${r.locked?`<span class="pill lock">ล็อก PIN</span>`:r.active?`<span class="pill on">ใช้งาน</span>`:`<span class="pill off">ปิด</span>`}</td>
+       <td>${r.xp}</td><td>${r.streak} วัน</td><td>${r.days_active}</td><td>${r.lessons_done}</td><td>${r.avg_score==null?"-":(+r.avg_score).toFixed(0)+"%"}</td><td>${r.speak_stars}</td><td class="mute">${fmt(r.last_seen)}</td>
+       <td style="white-space:nowrap"><button class="btn ghost sm" onclick="askPin('${esc(r.code)}')">รีเซ็ต PIN</button> <button class="btn ghost sm" onclick="toggleActive('${esc(r.code)}',${!r.active})">${r.active?"ปิด":"เปิด"}</button></td></tr>
+       <tr id="pin_${esc(r.code)}" style="display:none"><td colspan="11"><div class="row"><span>PIN ใหม่ 4 หลักสำหรับ ${esc(r.code)}:</span><input id="np_${esc(r.code)}" inputmode="numeric" maxlength="4" style="width:90px"><button class="btn sm" onclick="resetPin('${esc(r.code)}')">บันทึก</button><span class="mute" id="pm_${esc(r.code)}"></span></div></td></tr>`).join("")||`<tr><td colspan="11" class="mute">ยังไม่มีพนักงานลงทะเบียน</td></tr>`}
+     </table></div></div>
+   <div class="note">ข้อมูลนี้เป็นข้อมูลส่วนบุคคลตาม PDPA ใช้เพื่อติดตามการฝึกภาษาเท่านั้น ไฟล์ Excel ที่ส่งออกควรเก็บในที่ที่มีสิทธิ์จำกัด และลบเมื่อจบโครงการนำร่อง</div>`;
+}
+function askPin(c){ const r=document.getElementById("pin_"+c); r.style.display=r.style.display==="none"?"":"none"; }
+async function resetPin(c){ const v=document.getElementById("np_"+c).value.trim(), m=document.getElementById("pm_"+c);
+  if(!/^\d{4}$/.test(v)){ m.textContent="ต้องเป็นตัวเลข 4 หลัก"; return; }
+  try{ const r=await rpc("hr_reset_pin",{p_code:c,p_pin:v}); m.textContent=r&&r.ok?"บันทึกแล้ว แจ้ง PIN ใหม่ให้พนักงาน":"ไม่สำเร็จ"; }catch(e){ m.textContent=e.message; } }
+async function toggleActive(c,on){ try{ await rpc("hr_set_active",{p_code:c,p_active:on}); load(); }catch(e){ alertMsg(e.message); } }
+function alertMsg(t){ const d=document.createElement("div"); d.className="card err"; d.textContent=t; $("#m").prepend(d); }
+function exportXlsx(){
+  const staff=ROWS.map(r=>({"รหัสพนักงาน":r.code,"ชื่อ":r.nickname,"เพศ":r.gender==="f"?"หญิง":"ชาย","สถานะ":r.active?"ใช้งาน":"ปิด","XP":r.xp,"เรียนต่อเนื่อง (วัน)":r.streak,
+    "จำนวนวันที่เรียน":r.days_active,"บทที่จบ":r.lessons_done,"ภารกิจที่ทำ":r.missions_done,"คะแนนเฉลี่ย (%)":r.avg_score==null?"":+r.avg_score,"ดาวฝึกพูด":r.speak_stars,
+    "ลงทะเบียน":r.created_at?new Date(r.created_at):"","ใช้งานล่าสุด":r.last_seen?new Date(r.last_seen):""}));
+  const res=RES.map(r=>({"รหัสพนักงาน":r.code,"ชื่อ":r.nickname,"วันที่ (บทเรียน)":r.lesson,"ชื่อบท":(LESSONS[r.lesson]||{title:{th:""}}).title.th,"คะแนน":r.score,"เต็ม":r.total,"วันที่เรียนจบ":r.done_date||""}));
+  const k=kpis().map(([i,n,l,s])=>({"ตัวชี้วัด":l,"ค่า":n,"หมายเหตุ":s}));
+  if(!window.XLSX){ alertMsg("โหลดตัวสร้างไฟล์ Excel ไม่ได้"); return; }
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(k),"KPI");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(staff),"พนักงาน");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(res),"ผลรายบท");
+  XLSX.writeFile(wb,"thai-talk-hr-"+new Date().toLocaleDateString("en-CA")+".xlsx");
+}
+if(TOKEN) load(); else viewLogin();
+document.getElementById("hav").innerHTML=mascot("happy",44);
+</script>
+</body>
+</html>
