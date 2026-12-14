@@ -151,7 +151,7 @@ const LESSONS = {
  },
 };
 // Learner lines are written with ครับ. "ครับ?" marks a question or calling someone (พี่ครับ?): it becomes คะ for women. นะครับ becomes นะคะ.
-function gendered(s, g){ s=String(s); return g==="f" ? s.replace(/ผม/g,"ฉัน").replace(/นะครับ/g,"นะคะ").replace(/ครับ\?/g,"คะ").replace(/ครับ/g,"ค่ะ") : s.replace(/ครับ\?/g,"ครับ"); }
+function gendered(s, g){ s=String(s); return g==="f" ? s.replace(/พี่ครับ\??/g,"พี่คะ").replace(/ผม/g,"ฉัน").replace(/นะครับ/g,"นะคะ").replace(/ครับ\?/g,"คะ").replace(/ครับ/g,"ค่ะ") : s.replace(/ครับ\?/g,"ครับ"); }
 const WHO = {me:["ကျွန်ုပ်","ฉัน"], boss:["ကြီးကြပ်သူ","หัวหน้า"], cust:["ဖောက်သည်","ลูกค้า"], other:["ထိုင်းလူ","คนไทย"]};
 
 /* ---------- Audio file naming ----------

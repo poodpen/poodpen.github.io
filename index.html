@@ -449,11 +449,11 @@ header.top .title b{color:var(--brand)}
 <body>
 <div id="app"></div>
 <script src="config.js?v=8"></script>
-<script src="data.js?v=9"></script>
+<script src="data.js?v=10"></script>
 <script src="lessons-m1.js?v=9"></script>
 <script src="lessons-m2.js?v=9"></script>
 <script src="lessons-m3.js?v=9"></script>
-<script src="lessons-m4.js?v=9"></script>
+<script src="lessons-m4.js?v=10"></script>
 <script src="fe.js?v=9"></script>
 <script src="ui.js?v=8"></script>
 <script>
@@ -486,6 +486,7 @@ const UI = {
   done:["သင်ခန်းစာ ပြီးပါပြီ!","เรียนจบบทนี้แล้ว"], mdone:["တာဝန် ပြီးပြီ","ทำภารกิจแล้ว"],
   soon:["မကြာမီ","เร็ว ๆ นี้"], send:["HR ကို ရလဒ်ပို့မယ်","ส่งผลให้ HR"],
   review:["သင်ခန်းစာဟောင်း ပြန်နွှေးမယ်","ทบทวนคำเก่า"],
+  recall:["အရင်သင်ခန်းစာ ပြန်နွှေး","ทบทวนบทก่อน"],
 };
 const t = k => `<div class="my">${UI[k][0]}</div><div class="mute th">${UI[k][1]}</div>`;
 const t1 = k => `<span class="my">${UI[k][0]}</span> <span class="mute small th">${UI[k][1]}</span>`;
@@ -1070,12 +1071,25 @@ window.openLesson = d => {
   steps.push({k:"intro"});
   L.vocab.forEach((v,i)=>steps.push({k:"vocab",i}));
   steps.push({k:"sent"}); steps.push({k:"dialog"});
-  L.practice.forEach((q,i)=>steps.push({k:"q",q,phase:"practice"}));
+  /* spaced review: old items from 1, 3 and 7 lessons back are woven into the new lesson */
+  const old=recallItems(d), prac=L.practice.map(q=>({k:"q",q,phase:"practice"}));
+  if(old.length) prac.splice(Math.ceil(prac.length/2),0,old.shift());
+  steps.push(...prac, ...old);
   L.quiz.forEach((q,i)=>steps.push({k:"q",q,phase:"quiz"}));
   steps.push({k:"end"});
   LP={d,L,steps,i:0,score:0,total:L.quiz.length,answered:false,combo:0,left(){ return this.steps.slice(this.i).filter(x=>x.retry).length; }};
   drawStep();
 };
+function recallItems(d){
+  const keys=Object.keys(LESSONS).map(Number).filter(k=>k<d).sort((x,y)=>x-y); if(!keys.length) return [];
+  const from=[...new Set([1,3,7].map(n=>keys[keys.length-n]).filter(Boolean))];
+  const out=from.map(k=>{ const pool=[...LESSONS[k].quiz,...LESSONS[k].practice].filter(q=>q.type!=="speak"&&q.type!=="particle");
+    return pool.length?{k:"q",q:shuffle(pool)[0],phase:"recall",from:k}:null; }).filter(Boolean);
+  const vpool=[]; keys.forEach(k=>LESSONS[k].vocab.forEach(v=>vpool.push(v)));
+  if(vpool.length>=3){ const v=shuffle(vpool)[0]; const opts=shuffle([v,...shuffle(vpool.filter(x=>x.th!==v.th&&x.e!==v.e)).slice(0,2)]);
+    out.push({k:"q",q:{type:"pick",say:v.th,opts:opts.map(o=>({e:o.e,l:o.th})),a:opts.indexOf(v)},phase:"recall"}); }
+  return out;
+}
 window.openReview = () => {
   const pool=[]; Object.keys(S.done).forEach(d=>LESSONS[d].vocab.forEach(v=>pool.push(v)));
   const pick=shuffle(pool).slice(0,5);
@@ -1139,7 +1153,7 @@ window.closePlayer=()=>{ if(LP&&LP.dlg) LP.dlg.tok++; document.querySelector(".p
 function requeue(st){ const copy=Object.assign({},st,{retry:true}); const end=LP.steps.length-1; LP.steps.splice(end,0,copy); }
 
 function drawQ(st){
-  const q=st.q; const head = st.phase==="quiz"?t1("quiz"):st.phase==="review"?t1("review"):t1("practice");
+  const q=st.q; const head = st.phase==="quiz"?t1("quiz"):st.phase==="review"?t1("review"):st.phase==="recall"?`🔁 ${t1("recall")}${st.from?` · วันที่ ${st.from}`:""}`:t1("practice");
   let body=`<div class="step-label">${head} ${st.retry?`<span class="retry">🔁 <span class="my">ထပ်ကြိုးစား</span> · ลองอีกครั้ง</span>`:""}</div>`,
       foot=`<button class="btn" id="chk" disabled onclick="checkQ()">${UI.check[0]} / ${UI.check[1]}</button>`;
   if(q.type==="pick"){
