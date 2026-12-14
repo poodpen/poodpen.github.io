@@ -33,6 +33,16 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 nav.tabs .in{display:flex;width:100%;max-width:520px}
 nav.tabs button{flex:1;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mute)}
 nav.tabs button .ic{font-size:24px;line-height:1.2}
+.rankseg{display:flex;gap:6px;margin:4px 0 12px}.rankseg button{flex:1;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.rankseg button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.card.rankme{background:linear-gradient(135deg,var(--brand),#b00f18);color:#fff;border-color:transparent}.rankme .mute{color:#ffe3e5}
+.rankme .rk{font-size:34px;min-width:52px;text-align:center}.rankme .stats{display:flex;gap:8px;margin-top:12px}
+.rankme .stats div{flex:1;background:rgba(255,255,255,.16);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center}
+.rankme .stats b{font-size:20px}.rankme .tip{margin-top:10px;background:rgba(255,255,255,.18);border-radius:10px;padding:8px 10px;font-size:14px}
+.rrow{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--line)}.rrow:last-child{border-bottom:0}
+.rrow.me{background:color-mix(in srgb,var(--amber) 22%,transparent);border-radius:12px}
+.rrow .rk{width:34px;text-align:center;font-size:22px}.rrow .rav{font-size:26px;width:36px;text-align:center}.rrow .nm{font-weight:700}
+.rrow .xp{display:flex;flex-direction:column;align-items:flex-end}
 nav.tabs button.on{color:var(--green);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
 .hero{background:linear-gradient(135deg,#1f9d6b,#33b980);color:#fff;border:0}
@@ -459,7 +469,7 @@ const CONFIG = {
 
 // UI strings (Burmese drafts + Thai). ⚠ unverified
 const UI = {
-  home:["ပင်မ","หน้าแรก"], lessons:["သင်ခန်းစာ","บทเรียน"], progress:["တိုးတက်မှု","ความก้าวหน้า"], profile:["ကျွန်ုပ်","โปรไฟล์"],
+  home:["ပင်မ","หน้าแรก"], lessons:["သင်ခန်းစာ","บทเรียน"], progress:["တိုးတက်မှု","ความก้าวหน้า"], profile:["ကျွန်ုပ်","โปรไฟล์"], rank:["အဆင့်စဉ်","อันดับ"],
   start:["စမယ်","เริ่ม"], next:["ရှေ့ဆက်","ต่อไป"], check:["စစ်မယ်","ตรวจคำตอบ"], cont:["ဆက်သွားမယ်","ไปต่อ"],
   correct:["မှန်တယ်! 🎉","ถูกต้อง!"], wrong:["အဖြေမှန်ကို ကြည့်ပါ","ดูคำตอบที่ถูก"],
   mission:["ဒီနေ့ တာဝန်","ภารกิจวันนี้"], streak:["ဆက်တိုက်ရက်","วันติดต่อกัน"], level:["အဆင့်","ระดับ"],
@@ -656,17 +666,17 @@ let tab="home";
 const app=document.getElementById("app");
 function render(){
   if(!S){ return renderAuth(); }
-  const views={home:viewHome, lessons:viewLessons, progress:viewProgress, profile:viewProfile, review:viewReview};
+  const views={home:viewHome, lessons:viewLessons, progress:viewProgress, rank:viewRank, profile:viewProfile, review:viewReview};
   app.innerHTML = `
    <header class="top"><div class="av">${S.avatar||"🙂"}</div><div class="title">Pood Pen <b>·</b> <span class="small mute" style="font-weight:600">พูดเป็น</span></div>
      <span class="pill fire">${icon("flame")} ${streak()}</span><span class="pill gem">${icon("gem")} ${S.xp}</span></header>
    <main>${views[tab]()}</main>
    <nav class="tabs"><div class="in">
-     ${[["home","home"],["lessons","map"],["progress","chart"],["profile","user"]].map(([k,ic])=>
+     ${[["home","home"],["lessons","map"],["rank","trophy"],["progress","chart"],["profile","user"]].map(([k,ic])=>
        `<button class="${tab===k||(k==="profile"&&tab==="review")?"on":""}" onclick="go('${k}')"><span class="ic">${icon(ic)}</span><span class="my">${UI[k][0]}</span></button>`).join("")}
    </div></nav>`;
 }
-window.go = k => { tab=k; render(); window.scrollTo(0,0); };
+window.go = k => { tab=k; render(); window.scrollTo(0,0); if(k==="rank") loadRank(); };
 
 /* ---------------- Sign in / new account ---------------- */
 const AVATARS=["👨","👩","🧑","👱","🧔","👧","🐱","🐯","🐼","🐘","🦊","🐸"];
@@ -705,7 +715,7 @@ function renderAuth(){
        <div class="my" style="margin-top:12px">ပုံ ရွေးပါ</div><div class="mute small">เลือกรูปประจำตัว</div>
        <div class="avs">${AVATARS.map(e=>`<button class="${f.avatar===e?"sel":""}" onclick="fset('avatar','${e}')">${e}</button>`).join("")}</div></div>
      ${CLOUD?`<label class="warn" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="cs" ${f.consent?"checked":""} onchange="A.form.consent=this.checked;chkNew()" style="width:22px;height:22px;flex:none">
-        <span>ยินยอมให้บริษัทเก็บ รหัสพนักงาน ชื่อ และผลการเรียน เพื่อติดตามการฝึกภาษาเท่านั้น (เก็บบนระบบคลาวด์ Supabase) <span class="my">ဘာသာစကား သင်ယူမှု မှတ်တမ်းအတွက်သာ ဝန်ထမ်းနံပါတ်၊ နာမည်နဲ့ ရလဒ်ကို သိမ်းခွင့်ပြုပါတယ်</span></span></label>`
+        <span>ยินยอมให้บริษัทเก็บ รหัสพนักงาน ชื่อ และผลการเรียน เพื่อติดตามการฝึกภาษาเท่านั้น (เก็บบนระบบคลาวด์ Supabase) และแสดงชื่อกับคะแนนในหน้าอันดับให้เพื่อนร่วมงานเห็น (ซ่อนชื่อได้ทุกเมื่อ) <span class="my">ဘာသာစကား သင်ယူမှု မှတ်တမ်းအတွက်သာ ဝန်ထမ်းနံပါတ်၊ နာမည်နဲ့ ရလဒ်ကို သိမ်းခွင့်ပြုပါတယ်</span></span></label>`
       :`<div class="warn">ข้อมูลเก็บในโทรศัพท์เครื่องนี้เท่านั้น ส่งให้ HR เฉพาะตอนที่คุณกด "ส่งผลให้ HR" เอง <span class="my">အချက်အလက်ကို ဒီဖုန်းထဲမှာပဲ သိမ်းထားပါတယ်</span></div>`}
      <div class="mute small" id="err" style="color:var(--red)">${esc(A.err)}</div>
      <button class="btn" id="go" onclick="newNext()" ${newOk()?"":"disabled"}>${UI.next[0]} / ${UI.next[1]}</button>`;
@@ -881,6 +891,53 @@ function viewLessons(){
    <div style="height:20px"></div>`;
 }
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+
+/* ---------------- Leaderboard (rank among colleagues) ----------------
+   Data comes from the leaderboard() database function: nickname, avatar, XP, lessons, accuracy.
+   No employee code is shown. Anyone can hide their name (others then see "เพื่อนร่วมงาน"). */
+let LB={period:"week", data:null, loading:false, err:""};
+async function loadRank(){
+  if(!CLOUD||!S||!S.token){ LB.err="offline"; if(tab==="rank") render(); return; }
+  LB.loading=true; LB.err="";
+  try{ if(S.dirty) await doSync(); const r=await rpc("leaderboard",{p_token:S.token,p_period:LB.period});
+    if(r&&r.error==="session"){ S.token=""; save(); return kicked(); }
+    LB.data=r; }catch(e){ LB.err="network"; }
+  LB.loading=false; if(tab==="rank") render();
+}
+window.rankPeriod = p => { if(LB.period===p) return; LB.period=p; LB.data=null; render(); loadRank(); };
+window.rankShow = async on => { try{ const r=await rpc("set_show_rank",{p_token:S.token,p_show:on}); if(r&&r.ok){ toast(on?"แสดงชื่อในอันดับแล้ว":"ซ่อนชื่อแล้ว เพื่อนจะเห็นเป็น เพื่อนร่วมงาน"); loadRank(); } }catch(e){ toast(CLOUD_ERR.network); } };
+function viewRank(){
+  const head=`<div class="h2">${UI.rank[0]} <span class="mute small">${UI.rank[1]}</span></div>
+   <div class="seg rankseg"><button class="${LB.period==="week"?"on":""}" onclick="rankPeriod('week')"><span class="my">ဒီအပတ်</span> · สัปดาห์นี้</button><button class="${LB.period==="all"?"on":""}" onclick="rankPeriod('all')"><span class="my">အားလုံး</span> · ทั้งหมด</button></div>`;
+  if(LB.err==="offline") return head+`<div class="card center"><div style="display:flex;justify-content:center">${mascot("think",90)}</div><div class="my">အင်တာနက် ချိတ်ပြီး အကောင့်ဝင်ထားမှ ကြည့်လို့ရပါတယ်</div><div class="mute">ต้องต่ออินเทอร์เน็ตและมีบัญชีออนไลน์ก่อน จึงจะเห็นอันดับ</div></div>`;
+  if(LB.err==="network") return head+`<div class="card center"><div class="mute">${CLOUD_ERR.network}</div><button class="btn ghost" style="margin-top:10px" onclick="loadRank()">ลองใหม่</button></div>`;
+  const d=LB.data;
+  if(!d) return head+`<div class="card center mute">กำลังโหลด…</div>`;
+  const m=d.me||{}, acc=v=>v==null?"–":v+"%";
+  const medal=r=>r===1?"🥇":r===2?"🥈":r===3?"🥉":`<b>${r}</b>`;
+  const ahead=(d.top||[]).filter(x=>x.rank<m.rank).slice(-1)[0];
+  const gap=ahead?Math.max(1,ahead.xp-m.xp+1):0;
+  return head+`
+   <div class="card rankme">
+     <div class="row"><div class="rk">${medal(m.rank||"-")}</div>
+       <div class="grow"><div class="my">သင့်အဆင့် ${m.rank||"-"} / ${d.total||0}</div><div class="mute small">อันดับของคุณ ${m.rank||"-"} จาก ${d.total||0} คน</div></div></div>
+     <div class="stats">
+       <div><b>${m.xp||0}</b><span class="mute small">XP${d.period==="week"?" สัปดาห์นี้":""}</span></div>
+       <div><b>${m.lessons||0}</b><span class="mute small">บทที่เรียนจบ</span></div>
+       <div><b>${acc(m.accuracy)}</b><span class="mute small">ตอบถูก</span></div>
+     </div>
+     ${m.rank===1?`<div class="tip">🎉 <span class="my">နံပါတ် ၁ ဖြစ်နေပြီ!</span> คุณอยู่อันดับ 1</div>`
+       :gap?`<div class="tip">💪 <span class="my">XP ${gap} ထပ်ရရင် အဆင့်တက်မယ်</span> · อีก ${gap} XP จะแซงขึ้นอันดับ ${ahead.rank}</div>`:""}
+   </div>
+   <div class="card"><div class="my">ထိပ်ဆုံး ၂၀</div><div class="mute small">20 อันดับแรก · เรียงจาก XP แล้วดู % ตอบถูก</div>
+     ${(d.top||[]).map(x=>`<div class="rrow ${x.me?"me":""}"><div class="rk">${medal(x.rank)}</div><div class="rav">${esc(x.avatar||"🙂")}</div>
+        <div class="grow"><div class="nm">${esc(x.name)}${x.me?` <span class="pill">คุณ</span>`:""}</div><div class="mute small">${x.lessons} บท · ถูก ${acc(x.accuracy)}${x.streak?` · 🔥${x.streak}`:""}</div></div>
+        <div class="xp"><b>${x.xp}</b><span class="mute small">XP</span></div></div>`).join("")||`<div class="mute">ยังไม่มีข้อมูล</div>`}
+     ${m.rank>20?`<div class="rrow me"><div class="rk"><b>${m.rank}</b></div><div class="rav">${esc(S.avatar||"🙂")}</div><div class="grow"><div class="nm">${esc(S.name)} <span class="pill">คุณ</span></div></div><div class="xp"><b>${m.xp}</b><span class="mute small">XP</span></div></div>`:""}
+   </div>
+   <div class="card"><label class="row" style="gap:10px"><input type="checkbox" ${d.show_rank!==false?"checked":""} onchange="rankShow(this.checked)" style="width:22px;height:22px">
+     <div class="grow"><div class="my">ကျွန်ုပ်နာမည်ကို ပြပါ</div><div class="mute small">แสดงชื่อของฉันให้เพื่อนเห็น (ถ้าปิด เพื่อนจะเห็นเป็น "เพื่อนร่วมงาน")</div></div></label></div>`;
+}
 
 function viewProgress(){
   const done=Object.keys(S.done).length;
