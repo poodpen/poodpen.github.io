@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#d7141e">
-<title>Thai Talk, Better Work</title>
+<title>Pood Pen · พูดเป็น</title>
 <meta name="claude:search" content="A mobile Thai-language learning app prototype for Burmese-speaking retail staff, styled like a friendly game with an illustrated white cat mascot. Learners sign in with an employee code and PIN, take short daily lessons with illustrated vocabulary cards, audio, dialogues, picture quizzes and required speaking practice, and earn streaks, XP and badges. Progress can sync to a central database that HR reviews on a separate dashboard. A review page lists every Burmese translation for an interpreter to check.">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -656,7 +656,7 @@ function render(){
   if(!S){ return renderAuth(); }
   const views={home:viewHome, lessons:viewLessons, progress:viewProgress, profile:viewProfile, review:viewReview};
   app.innerHTML = `
-   <header class="top"><div class="av">${S.avatar||"🙂"}</div><div class="title">Thai Talk <b>·</b> <span class="small mute" style="font-weight:600">Better Work</span></div>
+   <header class="top"><div class="av">${S.avatar||"🙂"}</div><div class="title">Pood Pen <b>·</b> <span class="small mute" style="font-weight:600">พูดเป็น</span></div>
      <span class="pill fire">${icon("flame")} ${streak()}</span><span class="pill gem">${icon("gem")} ${S.xp}</span></header>
    <main>${views[tab]()}</main>
    <nav class="tabs"><div class="in">
@@ -676,7 +676,7 @@ function renderAuth(){
   let h="";
   if(A.mode==="welcome"){
     h=`<div class="center" style="padding-top:36px"><div style="display:flex;justify-content:center">${mascot("cheer",132)}</div>
-      <div class="h2" style="font-size:26px">Thai Talk, Better Work</div>
+      <div class="h2" style="font-size:30px">Pood Pen</div><div style="font-weight:700;color:var(--brand);margin-top:-2px">พูดเป็น</div>
       <div class="my">တစ်နေ့ ၅–၁၀ မိနစ်၊ ထိုင်းစကား နားထောင်ပြီး ပြောကြရအောင်</div>
       <div class="mute">เรียนวันละ 5–10 นาที ฟังและพูดภาษาไทยสำหรับงานในร้าน</div></div>
       <div style="margin-top:28px"><button class="btn" id="start" onclick="authGo('code')">${icon("arrow")} <span class="my">စတင်မယ်</span> / เริ่มใช้งาน</button></div>

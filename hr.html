@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thai Talk · HR Dashboard</title>
+<title>Pood Pen · HR Dashboard</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#d7141e">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
@@ -53,7 +53,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}tr:
 </style>
 </head>
 <body>
-<header><div class="av" id="hav"></div><h1>Thai Talk, Better Work<small>HR Dashboard</small></h1><span id="who" class="mute" style="color:#fff"></span><button id="out" style="display:none" onclick="logout()">ออกจากระบบ</button></header>
+<header><div class="av" id="hav"></div><h1>Pood Pen · พูดเป็น<small>HR Dashboard</small></h1><span id="who" class="mute" style="color:#fff"></span><button id="out" style="display:none" onclick="logout()">ออกจากระบบ</button></header>
 <main id="m"></main>
 <script src="config.js?v=8"></script>
 <script src="data.js?v=8"></script>
@@ -145,7 +145,7 @@ function exportXlsx(){
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(k),"KPI");
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(staff),"พนักงาน");
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(res),"ผลรายบท");
-  XLSX.writeFile(wb,"thai-talk-hr-"+new Date().toLocaleDateString("en-CA")+".xlsx");
+  XLSX.writeFile(wb,"poodpen-hr-"+new Date().toLocaleDateString("en-CA")+".xlsx");
 }
 if(TOKEN) load(); else viewLogin();
 document.getElementById("hav").innerHTML=mascot("happy",44);
