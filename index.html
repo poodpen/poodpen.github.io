@@ -542,6 +542,8 @@ let curAudio=null, curSrc=null, ACX=null; const BUF={};
 // Browsers only allow sound after the user taps the page. On the first tap we "unlock" an
 // AudioContext, so later automatic playback (vocab cards, quizzes) works on PC, Android and iPhone.
 function unlockAudio(){
+  // iPhone: let sound play even when the ring/silent switch is on silent (iOS 17+)
+  try{ if(navigator.audioSession && navigator.audioSession.type!=="playback") navigator.audioSession.type="playback"; }catch(e){}
   try{ ACX = ACX || new (window.AudioContext||window.webkitAudioContext)(); if(ACX.state!=="running") ACX.resume();
        const b=ACX.createBuffer(1,1,22050), s=ACX.createBufferSource(); s.buffer=b; s.connect(ACX.destination); s.start(0); }catch(e){}
 }
