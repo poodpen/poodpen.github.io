@@ -6,7 +6,6 @@
 <title>Pood Pen · HR Dashboard</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#d7141e">
-<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* HR dashboard, same system as the learner app: cream canvas, deep jade, mango accent, Anuphan type */
 @font-face{font-family:"Anuphan Local";font-weight:400;font-display:swap;src:url(fonts/anuphan-thai-400-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
@@ -25,7 +24,7 @@ header h1{font-size:19px;margin:0;flex:1;font-weight:800;letter-spacing:-.01em}h
 header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:12px;padding:8px 14px;font:inherit;cursor:pointer}
 main{max-width:1180px;margin:0 auto;padding:22px 20px}
 .card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:18px;margin-bottom:16px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:16px}
 .kpi{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:16px;position:relative;overflow:hidden}
 .kpi .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--gl);color:var(--gd);margin-bottom:8px}
 .kpi:nth-child(2) .ic{background:var(--al);color:#b45309}.kpi:nth-child(1) .ic{background:var(--rl);color:var(--r)}.kpi:nth-child(3) .ic,.kpi:nth-child(6) .ic{background:var(--vl);color:var(--v)}.kpi:nth-child(5) .ic{background:var(--rl);color:var(--r)}
@@ -50,20 +49,25 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}tr:
 .av{line-height:0}
 .fe{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em}.fe svg{width:100%;height:100%}
 @media (max-width:640px){.bars .t{width:120px}header h1 small{display:none}}
+.btn.del{color:var(--r)}
 </style>
 </head>
 <body>
 <header><div class="av" id="hav"></div><h1>Pood Pen · พูดเป็น<small>HR Dashboard</small></h1><span id="who" class="mute" style="color:#fff"></span><button id="out" style="display:none" onclick="logout()">ออกจากระบบ</button></header>
 <main id="m"></main>
 <script src="config.js?v=8"></script>
-<script src="data.js?v=8"></script>
-<script src="fe.js?v=8"></script>
-<script src="ui.js?v=8"></script>
+<script src="data.js?v=16"></script>
+<script src="lessons-m1.js?v=9"></script>
+<script src="lessons-m2.js?v=9"></script>
+<script src="lessons-m3.js?v=9"></script>
+<script src="lessons-m4.js?v=10"></script>
+<script src="fe.js?v=9"></script>
+<script src="ui.js?v=9"></script>
 <script src="xlsx.full.min.js"></script>
 <script>
 const C = window.TTBW_CONFIG||{}; const BASE=(C.SUPABASE_URL||"").replace(/\/+$/,""), KEY=C.SUPABASE_ANON_KEY||"";
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let TOKEN=sessionStorage.getItem("ttbw_hr_token")||"", EMAIL=sessionStorage.getItem("ttbw_hr_email")||"", ROWS=[], RES=[], SORT={k:"code",d:1}, Q="";
+let TOKEN=sessionStorage.getItem("ttbw_hr_token")||"", EMAIL=sessionStorage.getItem("ttbw_hr_email")||"", ROWS=[], RES=[], TESTS=null, ALLOW=null, SORT={k:"code",d:1}, Q="";
 async function signIn(email,password){
   const r=await fetch(BASE+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
   const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error_description||j.msg||"เข้าสู่ระบบไม่สำเร็จ"); return j.access_token;
@@ -92,26 +96,34 @@ function logout(){ TOKEN=""; sessionStorage.removeItem("ttbw_hr_token"); viewLog
 async function load(){
   $("#out").style.display=""; $("#who").textContent=EMAIL;
   $("#m").innerHTML=`<div class="card">กำลังโหลดข้อมูล…</div>`;
-  try{ [ROWS,RES]=await Promise.all([rpc("hr_dashboard"),rpc("hr_lesson_results")]); draw(); }
+  try{ [ROWS,RES,TESTS,ALLOW]=await Promise.all([rpc("hr_dashboard"),rpc("hr_lesson_results"),rpc("hr_tests").catch(()=>null),rpc("hr_allowed_codes").catch(()=>null)]);
+    const tm={}; (TESTS||[]).forEach(t=>tm[t.code]=t); ROWS.forEach(r=>{ const t=tm[r.code]||{}; r.pre=t.pre_score??null; r.pre_total=t.pre_total; r.post=t.post_score??null; r.post_total=t.post_total; });
+    draw(); }
   catch(e){ $("#m").innerHTML=`<div class="card"><div class="err">${esc(e.message)}</div><button class="btn" onclick="load()">ลองใหม่</button></div>`; }
 }
 const days=ts=>ts?(Date.now()-new Date(ts).getTime())/864e5:1e9;
 const fmt=ts=>ts?new Date(ts).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short"}):"-";
-const KI={"👥":"users","🔥":"flame","📚":"book","🎯":"target","⚡":"bolt","🎤":"mic"};
+const KI={"👥":"users","🔥":"flame","📚":"book","🎯":"target","⚡":"bolt","🎤":"mic","📝":"check"};
 function kpis(){
   const n=ROWS.length, act7=ROWS.filter(r=>days(r.last_seen)<=7).length, scores=ROWS.map(r=>r.avg_score).filter(x=>x!=null);
   const avgL=n?ROWS.reduce((a,r)=>a+r.lessons_done,0)/n:0, avgS=scores.length?scores.reduce((a,b)=>a+ +b,0)/scores.length:null;
   const st3=ROWS.filter(r=>r.streak>=3).length, stars=ROWS.reduce((a,r)=>a+r.speak_stars,0), totalLessons=Object.keys(LESSONS).length;
   return [["👥",n,"พนักงานที่ลงทะเบียน",""],["🔥",act7,"ใช้งานใน 7 วันล่าสุด",n?Math.round(act7/n*100)+"% ของทั้งหมด":""],
     ["📚",avgL.toFixed(1),"บทเรียนที่จบเฉลี่ย/คน","จากบทที่เปิดแล้ว "+totalLessons+" บท"],["🎯",avgS==null?"-":avgS.toFixed(0)+"%","คะแนนท้ายบทเฉลี่ย","นับข้อที่ถูกตั้งแต่ครั้งแรก"],
-    ["⚡",st3,"เรียนต่อเนื่อง ≥ 3 วัน",""],["🎤",stars,"ดาวฝึกพูดรวม",""]];
+    ["⚡",st3,"เรียนต่อเนื่อง ≥ 3 วัน",""],["🎤",stars,"ดาวฝึกพูดรวม",""], testKpi()];
+}
+function testKpi(){ const pre=ROWS.filter(r=>r.pre!=null), both=ROWS.filter(r=>r.pre!=null&&r.post!=null);
+  if(TESTS==null) return ["📝","-","แบบทดสอบก่อน→หลังเรียน","ยังไม่ได้รัน 05-allowlist-and-tests.sql"];
+  if(!both.length) return ["📝",pre.length?(pre.reduce((a,r)=>a+r.pre,0)/pre.length).toFixed(1)+"/10":"-","คะแนนก่อนเรียนเฉลี่ย",`ทำแล้ว ${pre.length} คน · ยังไม่มีคนทำหลังเรียน`];
+  const a=both.reduce((s,r)=>s+r.pre,0)/both.length, b=both.reduce((s,r)=>s+r.post,0)/both.length;
+  return ["📝",`${a.toFixed(1)} → ${b.toFixed(1)}`,"คะแนนก่อน → หลังเรียน (เต็ม 10)",`เพิ่มขึ้นเฉลี่ย ${(b-a>=0?"+":"")+(b-a).toFixed(1)} ข้อ · ${both.length} คนที่ทำครบ`];
 }
 function draw(){
   const rows=ROWS.filter(r=>!Q||(r.code+" "+r.nickname).toLowerCase().includes(Q.toLowerCase()))
     .sort((a,b)=>{ const x=a[SORT.k],y=b[SORT.k]; return (x>y?1:x<y?-1:0)*SORT.d; });
   const per=Object.keys(LESSONS).map(d=>{ const done=RES.filter(r=>r.lesson==d); const avg=done.length?done.reduce((a,r)=>a+r.score/Math.max(r.total,1),0)/done.length*100:null;
     return {d,title:LESSONS[d].title.th,n:done.length,avg}; });
-  const H=[["code","รหัสพนักงาน"],["nickname","ชื่อ"],["active","สถานะ"],["xp","XP"],["streak","ต่อเนื่อง"],["days_active","วันที่เรียน"],["lessons_done","บทที่จบ"],["avg_score","คะแนนเฉลี่ย"],["speak_stars","ดาวพูด"],["last_seen","ใช้งานล่าสุด"]];
+  const H=[["code","รหัสพนักงาน"],["nickname","ชื่อ"],["active","สถานะ"],["xp","XP"],["streak","ต่อเนื่อง"],["days_active","วันที่เรียน"],["lessons_done","บทที่จบ"],["avg_score","คะแนนเฉลี่ย"],["speak_stars","ดาวพูด"],["pre","ก่อนเรียน"],["post","หลังเรียน"],["last_seen","ใช้งานล่าสุด"]];
   $("#m").innerHTML=`
    <div class="kpis">${kpis().map(([i,n,l,s])=>`<div class="kpi"><div class="ic">${icon(KI[i]||"sparkle")}</div><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join("")}</div>
    <div class="card"><div class="row"><b style="flex:1">การเรียนจบรายบท</b><span class="mute">จำนวนคนที่จบ · คะแนนเฉลี่ย</span></div>
@@ -122,12 +134,29 @@ function draw(){
      <div style="overflow:auto"><table><tr>${H.map(([k,l])=>`<th onclick="SORT={k:'${k}',d:SORT.k==='${k}'?-SORT.d:1};draw()">${l}${SORT.k===k?(SORT.d>0?" ▲":" ▼"):""}</th>`).join("")}<th></th></tr>
      ${rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.nickname)} <span class="mute">(${r.gender==="f"?"หญิง":"ชาย"})</span></td>
        <td>${r.locked?`<span class="pill lock">ล็อก PIN</span>`:r.active?`<span class="pill on">ใช้งาน</span>`:`<span class="pill off">ปิด</span>`}</td>
-       <td>${r.xp}</td><td>${r.streak} วัน</td><td>${r.days_active}</td><td>${r.lessons_done}</td><td>${r.avg_score==null?"-":(+r.avg_score).toFixed(0)+"%"}</td><td>${r.speak_stars}</td><td class="mute">${fmt(r.last_seen)}</td>
-       <td style="white-space:nowrap"><button class="btn ghost sm" onclick="askPin('${esc(r.code)}')">รีเซ็ต PIN</button> <button class="btn ghost sm" onclick="toggleActive('${esc(r.code)}',${!r.active})">${r.active?"ปิด":"เปิด"}</button></td></tr>
-       <tr id="pin_${esc(r.code)}" style="display:none"><td colspan="11"><div class="row"><span>PIN ใหม่ 4 หลักสำหรับ ${esc(r.code)}:</span><input id="np_${esc(r.code)}" inputmode="numeric" maxlength="4" style="width:90px"><button class="btn sm" onclick="resetPin('${esc(r.code)}')">บันทึก</button><span class="mute" id="pm_${esc(r.code)}"></span></div></td></tr>`).join("")||`<tr><td colspan="11" class="mute">ยังไม่มีพนักงานลงทะเบียน</td></tr>`}
+       <td>${r.xp}</td><td>${r.streak} วัน</td><td>${r.days_active}</td><td>${r.lessons_done}</td><td>${r.avg_score==null?"-":(+r.avg_score).toFixed(0)+"%"}</td><td>${r.speak_stars}</td><td>${r.pre==null?"-":r.pre+"/"+r.pre_total}</td><td>${r.post==null?"-":r.post+"/"+r.post_total}</td><td class="mute">${fmt(r.last_seen)}</td>
+       <td style="white-space:nowrap"><button class="btn ghost sm" onclick="askPin('${esc(r.code)}')">รีเซ็ต PIN</button> <button class="btn ghost sm" onclick="toggleActive('${esc(r.code)}',${!r.active})">${r.active?"ปิด":"เปิด"}</button> <button class="btn ghost sm del" onclick="delEmp('${esc(r.code)}')">ลบ</button></td></tr>
+       <tr id="pin_${esc(r.code)}" style="display:none"><td colspan="13"><div class="row"><span>PIN ใหม่ 4 หลักสำหรับ ${esc(r.code)}:</span><input id="np_${esc(r.code)}" inputmode="numeric" maxlength="4" style="width:90px"><button class="btn sm" onclick="resetPin('${esc(r.code)}')">บันทึก</button><span class="mute" id="pm_${esc(r.code)}"></span></div></td></tr>`).join("")||`<tr><td colspan="13" class="mute">ยังไม่มีพนักงานลงทะเบียน</td></tr>`}
      </table></div></div>
+   ${allowCard()}
    <div class="note">ข้อมูลนี้เป็นข้อมูลส่วนบุคคลตาม PDPA ใช้เพื่อติดตามการฝึกภาษาเท่านั้น ไฟล์ Excel ที่ส่งออกควรเก็บในที่ที่มีสิทธิ์จำกัด และลบเมื่อจบโครงการนำร่อง</div>`;
 }
+function allowCard(){
+  if(ALLOW==null) return `<div class="card"><b>รายชื่อรหัสพนักงานที่สมัครได้</b><div class="mute" style="margin-top:6px">ต้องรันไฟล์ supabase/05-allowlist-and-tests.sql ใน Supabase SQL Editor ก่อน จึงจะใช้ส่วนนี้ได้</div></div>`;
+  const reg=ALLOW.filter(a=>a.registered).length, wait=ALLOW.filter(a=>!a.registered);
+  return `<div class="card"><div class="row"><b style="flex:1">รายชื่อรหัสพนักงานที่สมัครได้ (${ALLOW.length})</b><span class="mute">${ALLOW.length?`สมัครแล้ว ${reg} จาก ${ALLOW.length}`:"ตอนนี้ว่าง: ใครก็สมัครได้"}</span></div>
+    <div class="mute" style="margin:6px 0">วางรหัสพนักงานที่อยู่ในโครงการ 1 รหัสต่อบรรทัด (หรือคั่นด้วยจุลภาค) แล้วกดบันทึก รหัสที่ไม่อยู่ในรายชื่อจะสมัครไม่ได้ ถ้าลบทั้งหมดแล้วบันทึก จะกลับไปเปิดให้ใครก็สมัครได้</div>
+    <textarea id="al" rows="5" style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)">${esc(ALLOW.map(a=>a.code).join("\n"))}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" onclick="saveAllow()">บันทึกรายชื่อ</button><span class="mute" id="alm"></span>
+      ${wait.length?`<span class="mute">ยังไม่สมัคร: ${wait.map(a=>esc(a.code)).join(", ")}</span>`:""}</div></div>`;
+}
+async function saveAllow(){ const codes=$("#al").value.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);
+  const bad=codes.filter(c=>!/^[0-9A-Z-]{3,20}$/.test(c)); if(bad.length){ $("#alm").textContent="รหัสไม่ถูกต้อง: "+bad.join(", "); return; }
+  try{ const r=await rpc("hr_set_allowed_codes",{p_codes:codes}); $("#alm").textContent="บันทึกแล้ว "+(r&&r.count)+" รหัส"; load(); }catch(e){ alertMsg(e.message); } }
+async function delEmp(c){
+  const v=prompt("ลบข้อมูลทั้งหมดของรหัส "+c+" (ชื่อ ผลการเรียน การเข้าใช้งาน) ออกถาวร\nพิมพ์รหัส "+c+" เพื่อยืนยัน");
+  if(v==null) return; if(v.trim().toUpperCase()!==String(c).toUpperCase()){ alertMsg("รหัสไม่ตรง ยังไม่ได้ลบ"); return; }
+  try{ const r=await rpc("hr_delete_employee",{p_code:c}); if(r&&r.ok) load(); else alertMsg("ไม่พบรหัสนี้"); }catch(e){ alertMsg(e.message); } }
 function askPin(c){ const r=document.getElementById("pin_"+c); r.style.display=r.style.display==="none"?"":"none"; }
 async function resetPin(c){ const v=document.getElementById("np_"+c).value.trim(), m=document.getElementById("pm_"+c);
   if(!/^\d{4}$/.test(v)){ m.textContent="ต้องเป็นตัวเลข 4 หลัก"; return; }
@@ -136,7 +165,7 @@ async function toggleActive(c,on){ try{ await rpc("hr_set_active",{p_code:c,p_ac
 function alertMsg(t){ const d=document.createElement("div"); d.className="card err"; d.textContent=t; $("#m").prepend(d); }
 function exportXlsx(){
   const staff=ROWS.map(r=>({"รหัสพนักงาน":r.code,"ชื่อ":r.nickname,"เพศ":r.gender==="f"?"หญิง":"ชาย","สถานะ":r.active?"ใช้งาน":"ปิด","XP":r.xp,"เรียนต่อเนื่อง (วัน)":r.streak,
-    "จำนวนวันที่เรียน":r.days_active,"บทที่จบ":r.lessons_done,"ภารกิจที่ทำ":r.missions_done,"คะแนนเฉลี่ย (%)":r.avg_score==null?"":+r.avg_score,"ดาวฝึกพูด":r.speak_stars,
+    "จำนวนวันที่เรียน":r.days_active,"บทที่จบ":r.lessons_done,"ภารกิจที่ทำ":r.missions_done,"คะแนนเฉลี่ย (%)":r.avg_score==null?"":+r.avg_score,"ดาวฝึกพูด":r.speak_stars,"แบบทดสอบก่อนเรียน (เต็ม 10)":r.pre??"","แบบทดสอบหลังเรียน (เต็ม 10)":r.post??"",
     "ลงทะเบียน":r.created_at?new Date(r.created_at):"","ใช้งานล่าสุด":r.last_seen?new Date(r.last_seen):""}));
   const res=RES.map(r=>({"รหัสพนักงาน":r.code,"ชื่อ":r.nickname,"วันที่ (บทเรียน)":r.lesson,"ชื่อบท":(LESSONS[r.lesson]||{title:{th:""}}).title.th,"คะแนน":r.score,"เต็ม":r.total,"วันที่เรียนจบ":r.done_date||""}));
   const k=kpis().map(([i,n,l,s])=>({"ตัวชี้วัด":l,"ค่า":n,"หมายเหตุ":s}));

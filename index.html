@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#d7141e">
 <title>Pood Pen · พูดเป็น</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="พูดเป็น">
 <meta name="claude:search" content="A mobile Thai-language learning app prototype for Burmese-speaking retail staff, styled like a friendly game with an illustrated white cat mascot. Learners sign in with an employee code and PIN, take short daily lessons with illustrated vocabulary cards, audio, dialogues, picture quizzes and required speaking practice, and earn streaks, XP and badges. Progress can sync to a central database that HR reviews on a separate dashboard. A review page lists every Burmese translation for an interpreter to check.">
-<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --green:#12b886; --green-d:#0c8a64; --green-l:#e2f8ef;
@@ -444,6 +448,28 @@ header.top .title b{color:var(--brand)}
 #dlines .line{cursor:pointer;animation:pop .3s}
 #dlines .line.hid{display:none}
 #dlines .line.now .bubble{outline:2px solid var(--green);outline-offset:1px}
+/* phrasebook */
+.pbsearch{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:0 14px}
+.pbsearch .i{color:var(--mute)}.pbsearch input[type=text]{border:0;box-shadow:none;padding:12px 0;background:transparent}
+.pbsearch input[type=text]:focus{box-shadow:none}
+.pbchips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}.pbchips::-webkit-scrollbar{display:none}
+.pbchips button{flex:none;padding:8px 14px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-weight:700;font-size:15px;white-space:nowrap}
+.pbchips button.on{background:var(--green);color:#fff}
+.pbcard{padding:12px 12px 6px}.pbh{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+.pbd{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green-l);color:var(--green-d);font-weight:800;flex:none}
+.pbok{color:var(--green);font-weight:800}
+.pbr{display:flex;gap:8px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}
+.pbr:active{background:var(--green-l);border-radius:12px}
+.pbw{font-size:22px;width:30px;text-align:center;flex:none}.pbt{font-weight:700;font-size:18px}
+.pbb{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--mute);flex:none}.pbb .i{width:22px;height:22px}
+.pbb:has(path[fill]){color:var(--amber)}
+.pbbig{position:fixed;inset:0;z-index:50;background:var(--card);display:flex;flex-direction:column;padding:16px 20px calc(28px + env(safe-area-inset-bottom));animation:pop .2s}
+.pbbig-in{display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pbbig-th{font-size:clamp(34px,10vw,60px);font-weight:800;line-height:1.35}.pbbig-my{font-size:20px;margin-top:16px;color:var(--mute)}
+.adv summary,details.card summary{cursor:pointer;font-weight:700}
+.inapp{background:var(--amber-l);border:2px solid color-mix(in srgb,var(--amber) 55%,transparent);border-radius:18px;padding:12px 14px;margin:8px 0 4px}
+.inapp .small{color:var(--mute);margin-top:2px}
+.install .x{width:36px;height:36px;align-self:flex-start}
 </style>
 </head>
 <body>
@@ -455,10 +481,10 @@ header.top .title b{color:var(--brand)}
 <script src="lessons-m3.js?v=9"></script>
 <script src="lessons-m4.js?v=10"></script>
 <script src="fe.js?v=9"></script>
-<script src="ui.js?v=8"></script>
+<script src="ui.js?v=9"></script>
 <script>
 /* ===================================================================
-   Thai Talk, Better Work — Prototype v0.3
+   Pood Pen (Thai Talk, Better Work) — v1.0 pilot
    - Burmese translations & Burmese-script pronunciations are DRAFTS
      written by Claude and MUST be reviewed by the interpreter
      (see the "ตรวจภาษา" page, opened from Profile).
@@ -469,7 +495,7 @@ header.top .title b{color:var(--brand)}
 // HR settings: paste the Microsoft Forms link here after it is created.
 const CONFIG = {
   ...(window.TTBW_CONFIG||{}),
-  VERSION: "0.5-prototype",
+  VERSION: "1.0-pilot",
 };
 
 // UI strings (Burmese drafts + Thai). ⚠ unverified
@@ -487,6 +513,8 @@ const UI = {
   soon:["မကြာမီ","เร็ว ๆ นี้"], send:["HR ကို ရလဒ်ပို့မယ်","ส่งผลให้ HR"],
   review:["သင်ခန်းစာဟောင်း ပြန်နွှေးမယ်","ทบทวนคำเก่า"],
   recall:["အရင်သင်ခန်းစာ ပြန်နွှေး","ทบทวนบทก่อน"],
+  phrases:["စကားစု","ประโยคพร้อมใช้"], mistakes:["မှားခဲ့တာ ပြန်လေ့ကျင့်မယ်","ฝึกข้อที่เคยผิด"],
+  pretest:["သင်ခန်းစာ မစခင် စစ်ဆေးမှု","แบบทดสอบก่อนเรียน"], posttest:["သင်ခန်းစာ ပြီးနောက် စစ်ဆေးမှု","แบบทดสอบหลังเรียน"],
 };
 const t = k => `<div class="my">${UI[k][0]}</div><div class="mute th">${UI[k][1]}</div>`;
 const t1 = k => `<span class="my">${UI[k][0]}</span> <span class="mute small th">${UI[k][1]}</span>`;
@@ -513,7 +541,7 @@ async function hashPin(code, pin){
   catch(e){ let h=2166136261; for(const ch of msg){ h^=ch.codePointAt(0); h=Math.imul(h,16777619)>>>0; } return "f:"+h.toString(16); }
 }
 // transfer code: move an account to another phone (no server needed)
-const XFER = ["code","name","gender","avatar","pin","xp","days","done","missions","badges","speak","dayxp","created"];
+const XFER = ["code","name","gender","avatar","pin","xp","days","done","missions","badges","speak","dayxp","created","tests","miss","fav"];
 function transferCode(){ const o={}; XFER.forEach(k=>o[k]=S[k]); const j=JSON.stringify(o);
   return "TT1."+btoa(unescape(encodeURIComponent(j))).replace(/=+$/,"")+"."+audioId(j).slice(2,6); }
 function readTransfer(str){ try{ const [v,b,c]=String(str).trim().split("."); if(v!=="TT1") return null;
@@ -637,7 +665,7 @@ async function rpc(fn, args){
   if(!r.ok) throw new Error("http "+r.status);
   const t=await r.text(); return t?JSON.parse(t):null;
 }
-const SYNC_KEYS=["xp","days","done","missions","badges","speak","dayxp"];
+const SYNC_KEYS=["xp","days","done","missions","badges","speak","dayxp","tests"];
 const cloudState = () => { const o={}; SYNC_KEYS.forEach(k=>o[k]=S[k]); return o; };
 function mergeState(server){ // keep whichever side has more progress, item by item
   if(!server||!S) return; if((server.xp||0)>S.xp) S.xp=server.xp;
@@ -645,6 +673,7 @@ function mergeState(server){ // keep whichever side has more progress, item by i
   ["done","missions","speak","dayxp"].forEach(k=>{ const a=S[k]||{}, b=server[k]||{}; Object.keys(b).forEach(x=>{
     if(!(x in a)) a[x]=b[x]; else if(k==="done"&&(b[x].score||0)>(a[x].score||0)) a[x]=b[x]; else if(typeof b[x]==="number"&&b[x]>a[x]) a[x]=b[x]; }); S[k]=a; });
   S.badges=[...new Set([...(S.badges||[]),...(server.badges||[])])];
+  const st=server.tests||{}; S.tests=S.tests||{}; ["pre","post"].forEach(k=>{ if(st[k]&&!S.tests[k]) S.tests[k]=st[k]; });
 }
 let syncT=null;
 function cloudSync(now){ if(!CLOUD||!S) return; S.dirty=true; save(); clearTimeout(syncT); syncT=setTimeout(doSync, now?0:1500); }
@@ -665,21 +694,49 @@ async function cloudLogin(code,pin){ // returns {ok} or {error}
 window.addEventListener("online",()=>{ if(S&&S.dirty) doSync(); });
 const CLOUD_ERR = {exists:"รหัสพนักงานนี้สมัครไว้แล้ว ให้กด \"เข้าสู่ระบบ\"", pin:"PIN ไม่ถูกต้อง · မှားနေပါတယ်", notfound:"ไม่พบรหัสพนักงานนี้ ลองสมัครใหม่",
   locked:"ใส่ PIN ผิดหลายครั้ง ลองใหม่ใน 15 นาที หรือให้ HR รีเซ็ต PIN", inactive:"บัญชีนี้ถูกปิด ติดต่อ HR", network:"ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง",
-  consent:"กรุณาติ๊กยินยอมก่อน", code:"รหัสพนักงานไม่ถูกต้อง", error:"เกิดข้อผิดพลาด ลองใหม่อีกครั้ง"};
+  consent:"กรุณาติ๊กยินยอมก่อน", notallowed:"รหัสนี้ไม่อยู่ในรายชื่อโครงการ ตรวจรหัสอีกครั้ง หรือติดต่อ HR · ဒီနံပါတ် စာရင်းထဲမှာ မရှိပါ၊ HR ကို ဆက်သွယ်ပါ", code:"รหัสพนักงานไม่ถูกต้อง", error:"เกิดข้อผิดพลาด ลองใหม่อีกครั้ง"};
+
+/* ---------------- Install as an app + in-app browser warning ----------------
+   LINE / Facebook / Messenger open links in their own small browser, where the microphone
+   and "add to home screen" usually do not work. LINE can be told to open the real browser. */
+const UA=navigator.userAgent;
+const INAPP = /\bLine\//i.test(UA)?"line": /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|MicroMessenger|TikTok|BytedanceWebview/i.test(UA)?"fb":"";
+const IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+let installEvt=null;
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt=e; if(S&&tab==="home") render(); });
+window.addEventListener("appinstalled", ()=>{ installEvt=null; try{ localStorage.setItem("pp_install_off","1"); }catch(e){} if(S) render(); });
+if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+window.openExternal = () => { const u=new URL(location.href); u.searchParams.set("openExternalBrowser","1"); location.href=u.toString(); };
+function inappBanner(){ if(!INAPP) return "";
+  return `<div class="inapp"><div class="my">${INAPP==="line"?"LINE ထဲမှာ ဖွင့်ထားတယ်။ မိုက်ခရိုဖုန်း အလုပ်မလုပ်နိုင်ပါ။ Chrome / Safari နဲ့ ဖွင့်ပါ":"ဒီအက်ပ်ထဲမှာ မိုက်ခရိုဖုန်း အလုပ်မလုပ်နိုင်ပါ။ ⋯ ကို နှိပ်ပြီး \"Open in browser\" ရွေးပါ"}</div>
+    <div class="small">${INAPP==="line"?"เปิดจาก LINE อยู่ ไมค์อาจใช้ไม่ได้ กดปุ่มเพื่อเปิดใน Chrome/Safari":"เปิดจากในแอปแชต ไมค์อาจใช้ไม่ได้ กด ⋯ มุมขวาบน แล้วเลือก \"เปิดในเบราว์เซอร์\""}</div>
+    ${INAPP==="line"?`<button class="btn" style="margin-top:8px;min-height:44px" onclick="openExternal()">↗ <span class="my">Browser နဲ့ ဖွင့်မယ်</span> / เปิดในเบราว์เซอร์</button>`:""}</div>`; }
+function installCard(){
+  let off=false; try{ off=localStorage.getItem("pp_install_off")==="1"; }catch(e){}
+  if(STANDALONE||INAPP||off) return "";
+  const how = installEvt ? `<button class="btn" style="margin-top:10px;min-height:46px" onclick="doInstall()">📲 <span class="my">ထည့်မယ်</span> / ติดตั้ง</button>`
+    : IOS ? `<div class="small" style="margin-top:8px">Safari: กดปุ่มแชร์ <b>⎙</b> ด้านล่าง แล้วเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b><br><span class="my">⎙ ကို နှိပ်ပြီး "Add to Home Screen" ရွေးပါ</span></div>`
+    : `<div class="small" style="margin-top:8px">Chrome: กดเมนู <b>⋮</b> มุมขวาบน แล้วเลือก <b>"ติดตั้งแอป"</b> หรือ <b>"เพิ่มลงในหน้าจอหลัก"</b><br><span class="my">⋮ ကို နှိပ်ပြီး "Install app" ရွေးပါ</span></div>`;
+  return `<div class="card install"><div class="row"><img src="icons/icon-192.png" alt="" width="48" height="48" style="border-radius:12px">
+    <div class="grow"><div class="my" style="font-weight:700">ဖုန်း မျက်နှာပြင်ပေါ် ထည့်ထားပါ</div><div class="mute small">เพิ่มไอคอนพูดเป็นไว้บนหน้าจอ เปิดง่าย ใช้ได้แม้เน็ตไม่ดี</div></div>
+    <button class="x" onclick="installOff()" aria-label="close">${icon("x")}</button></div>${how}</div>`; }
+window.doInstall = async () => { if(!installEvt) return; installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt=null; render(); };
+window.installOff = () => { try{ localStorage.setItem("pp_install_off","1"); }catch(e){} render(); };
 
 /* ---------------- Router ---------------- */
 let tab="home";
 const app=document.getElementById("app");
 function render(){
   if(!S){ return renderAuth(); }
-  const views={home:viewHome, lessons:viewLessons, progress:viewProgress, rank:viewRank, profile:viewProfile, review:viewReview};
+  const views={home:viewHome, lessons:viewLessons, phrases:viewPhrases, progress:viewProgress, rank:viewRank, profile:viewProfile, review:viewReview};
   app.innerHTML = `
    <header class="top"><div class="av">${S.avatar||"🙂"}</div><div class="title">Pood Pen <b>·</b> <span class="small mute" style="font-weight:600">พูดเป็น</span></div>
      <span class="pill fire">${icon("flame")} ${streak()}</span><span class="pill gem">${icon("gem")} ${S.xp}</span></header>
-   <main>${views[tab]()}</main>
+   <main>${inappBanner()}${views[tab]()}</main>
    <nav class="tabs"><div class="in">
-     ${[["home","home"],["lessons","map"],["rank","trophy"],["progress","chart"],["profile","user"]].map(([k,ic])=>
-       `<button class="${tab===k||(k==="profile"&&tab==="review")?"on":""}" onclick="go('${k}')"><span class="ic">${icon(ic)}</span><span class="my">${UI[k][0]}</span></button>`).join("")}
+     ${[["home","home"],["lessons","map"],["phrases","chat"],["rank","trophy"],["profile","user"]].map(([k,ic])=>
+       `<button class="${tab===k||(k==="profile"&&(tab==="review"||tab==="progress"))?"on":""}" onclick="go('${k}')"><span class="ic">${icon(ic)}</span><span class="my">${UI[k][0]}</span></button>`).join("")}
    </div></nav>`;
 }
 window.go = k => { tab=k; render(); window.scrollTo(0,0); if(k==="rank") loadRank(); };
@@ -757,7 +814,7 @@ function renderAuth(){
       <div class="mute small" style="color:var(--red)">${esc(A.err)}</div></div>
       <button class="btn" onclick="doImport()">📲 นำเข้า / ထည့်မယ်</button>`;
   }
-  app.innerHTML=`<main>${h}</main>`;
+  app.innerHTML=`<main>${inappBanner()}${h}</main>`;
 }
 window.authGo = m => { A.mode=m; A.pin=""; A.err=""; renderAuth(); if(m==="code"){ const i=document.getElementById("lc"); if(i) i.focus(); } };
 /* employee code decides the path: account on this phone -> PIN; account in the cloud -> cloud PIN; none -> sign-up form */
@@ -865,20 +922,29 @@ function viewHome(){
      <div class="small" style="margin-top:4px">${UI.level[1]} ${level()} · ${S.xp%50}/50 XP</div>
    </div>
    <div class="mascot"><div class="m">${mascot(pct>=100?"cheer":"happy",78)}</div><div class="say"><div class="my">${ml[0]}</div><div class="mute small">${ml[1]}</div></div></div>
-   ${n?`<div class="card next-card">
+   ${doneCount?installCard():""}
+   ${!T().pre&&!doneCount?`<div class="card next-card">
+     <div class="row"><div style="font-size:44px">📝</div><div class="grow"><div class="mute small">ก่อนเริ่มบทที่ 1 · 2 นาที</div>
+     <div style="font-weight:700;font-size:19px" class="my">${UI.pretest[0]}</div><div class="mute small">${UI.pretest[1]} 10 ข้อ ไม่รู้ก็ไม่เป็นไร</div></div></div>
+     <div style="margin-top:12px"><button class="btn" onclick="openTest('pre')">${icon("play")} ${UI.start[0]} / ${UI.start[1]}</button></div></div>`
+   :postTestDue()?`<div class="card next-card">
+     <div class="row"><div style="font-size:44px">🎓</div><div class="grow"><div class="mute small">เทียบกับวันแรก · 2 นาที</div>
+     <div style="font-weight:700;font-size:19px" class="my">${UI.posttest[0]}</div><div class="mute small">${UI.posttest[1]} 10 ข้อ</div></div></div>
+     <div style="margin-top:12px"><button class="btn" onclick="openTest('post')">${icon("play")} ${UI.start[0]} / ${UI.start[1]}</button></div></div>`:""}
+   ${n&&(T().pre||doneCount)?`<div class="card next-card">
      <div class="row"><div class="node" style="width:60px;height:60px;font-size:24px;--c:${UNIT_COL[LESSONS[n].module-1]}">${n}</div>
      <div class="grow"><div class="mute small">วันที่ ${n} · Module ${LESSONS[n].module}</div>
      <div style="font-weight:700;font-size:19px">${LESSONS[n].title.th}</div><div class="my small">${LESSONS[n].title.my}</div></div></div>
      <div style="margin-top:12px"><button class="btn" onclick="openLesson(${n})">${icon("play")} ${UI.start[0]} / ${UI.start[1]}</button></div>
-   </div>`:`<div class="card center"><div style="font-size:48px">🎉</div><div class="my">ယနေ့အတွက် သင်ခန်းစာများ ပြီးပါပြီ</div><div class="mute">เรียนบทที่มีครบแล้ว ลองทบทวนหรือฝึกพูดเพิ่ม</div></div>`}
+   </div>`:n?"":`<div class="card center"><div style="font-size:48px">🎉</div><div class="my">ယနေ့အတွက် သင်ခန်းစာများ ပြီးပါပြီ</div><div class="mute">เรียนบทที่มีครบแล้ว ลองทบทวนหรือฝึกพูดเพิ่ม</div></div>`}
    ${mis?`<div class="card">
      <div class="row"><div style="font-size:34px">🎯</div><div class="grow">${t("mission")}</div></div>
      <div class="my" style="margin-top:8px">${mis.my}</div><div class="mute small">${mis.th}</div>
      <div style="margin-top:12px">${misDone?`<div class="fb ok center">✅ ${UI.mdone[0]}</div>`:
        `<button class="btn amber" onclick="missionDone(${lastDone[0]})">✅ ${UI.mdone[0]} (+5 XP)</button>`}</div>
    </div>`:""}
-   ${doneCount?`<button class="btn ghost" onclick="openReview()">🔁 ${UI.review[0]}</button>`:""}
-   <div class="warn" style="margin-top:14px">⚠ ต้นแบบ: ภาษาพม่าและคำอ่านยังรอล่ามตรวจ · เสียงเป็นเสียง AI (MakHam TTS) ควรให้คนไทยฟังตรวจก่อนใช้จริง</div>`;
+   ${(()=>{ const m=dueMisses().length; return m?`<button class="btn amber" onclick="openReview()">🔁 <span class="my">${UI.mistakes[0]}</span> (${m})</button><div class="mute small center" style="margin-top:6px">${UI.mistakes[1]} ${m} ข้อ · กลับมาถามซ้ำจนจำได้</div>`
+     :doneCount?`<button class="btn ghost" onclick="openReview()">🔁 ${UI.review[0]}</button>`:""; })()}`;
 }
 window.missionDone = d => { S.missions[d]=today(); addXP(5); save(); const b=checkBadges(); cloudSync(); render(); sfx(true); xpFly(5); if(b.length) toast("ได้ป้ายใหม่ "+b.map(x=>x.e).join(" ")); };
 
@@ -945,20 +1011,61 @@ function viewRank(){
      <div class="grow"><div class="my">ကျွန်ုပ်နာမည်ကို ပြပါ</div><div class="mute small">แสดงชื่อของฉันให้เพื่อนเห็น (ถ้าปิด เพื่อนจะเห็นเป็น "เพื่อนร่วมงาน")</div></div></label></div>`;
 }
 
-function viewProgress(){
+function progressCards(){
   const done=Object.keys(S.done).length;
   const last28 = range(0,27).map(i=>{ const d=new Date(); d.setDate(d.getDate()-27+i); return ymd(d); });
-  return `<div class="h2">${UI.progress[0]} <span class="mute small">${UI.progress[1]}</span></div>
-   <div class="card"><div class="row"><div class="grow"><b>${done}</b> / 30 <span class="my small">သင်ခန်းစာ</span></div><div>${Math.round(done/30*100)}%</div></div>
-     <div class="bar" style="margin-top:8px"><i style="width:${done/30*100}%"></i></div></div>
+  return `<div class="card"><div class="row"><div class="grow"><b>${done}</b> / 30 <span class="my small">သင်ခန်းစာ</span> <span class="mute small">บทที่เรียนจบ</span></div><div>${Math.round(done/30*100)}%</div></div>
+     <div class="bar" style="margin-top:8px"><i style="width:${done/30*100}%"></i></div>${testSummary()}</div>
    <div class="card"><div class="my">ပြီးခဲ့သော ၄ ပတ်</div><div class="mute small">วันที่เรียนใน 4 สัปดาห์ล่าสุด</div>
      <div class="cal">${last28.map(d=>`<i class="${S.days.includes(d)?"on":""}" title="${d}"></i>`).join("")}</div></div>
-   <div class="card"><div class="my">အမှတ်</div><div class="mute small">คะแนนท้ายบท</div>
-     ${Object.entries(S.done).map(([d,r])=>`<div class="row" style="margin-top:8px"><div class="grow">วันที่ ${d} · ${LESSONS[d].title.th}</div><b>${r.score}/${r.total}</b></div>`).join("")||`<div class="mute">ยังไม่มี</div>`}
-   </div>
    <div class="card"><div class="my">တံဆိပ်များ</div><div class="mute small">ป้ายรางวัล</div>
-     ${BADGES.map(b=>`<div class="badge ${S.badges.includes(b.id)?"":"off"}"><span class="e">${b.e}</span><span class="my">${b.my}</span><span class="mute">${b.th}</span></div>`).join("")}</div>`;
+     ${BADGES.map(b=>`<div class="badge ${S.badges.includes(b.id)?"":"off"}"><span class="e">${b.e}</span><span class="my">${b.my}</span><span class="mute">${b.th}</span></div>`).join("")}</div>
+   ${done?`<details class="card"><summary><span class="my">အမှတ်</span> · <span class="mute">คะแนนท้ายบท</span></summary>
+     ${Object.entries(S.done).map(([d,r])=>`<div class="row" style="margin-top:8px"><div class="grow">วันที่ ${d} · ${LESSONS[d].title.th}</div><b>${r.score}/${r.total}</b></div>`).join("")}</details>`:""}`;
 }
+function viewProgress(){ return `<div class="h2">${UI.progress[0]} <span class="mute small">${UI.progress[1]}</span></div>${progressCards()}`; }
+
+/* ---------------- Phrasebook: every lesson line, ready to play at work ----------------
+   Grouped by module and lesson; search in Thai or Burmese; star the ones you use most.
+   Tap ⤢ to show a line in big letters to a Thai customer or supervisor. */
+let PB={mod:0, q:""};
+function pbItems(){ const out=[];
+  Object.entries(LESSONS).forEach(([d,L])=>{ const seen=new Set(); const add=(th,my,who)=>{ if(!th||seen.has(th)) return; seen.add(th); out.push({d:+d,mod:L.module,th,my,who}); };
+    L.sentences.forEach(x=>add(x.th,x.my,x.me?"me":"other"));
+    L.dialogue.forEach(x=>add(x.th,x.my,x.who)); });
+  return out; }
+const PB_ALL = (()=>{ let c=null; return ()=>c||(c=pbItems()); })();
+const pbWho = w => w==="me"?(S.avatar||"🙂"):w==="boss"?"🧑‍💼":w==="cust"?"🛒":"💬";
+function pbList(){
+  const q=PB.q.trim().toLowerCase(), fav=new Set(S.fav||[]);
+  let it=PB_ALL().filter(x=> PB.mod==="fav"?fav.has(x.th): !PB.mod||x.mod===PB.mod);
+  if(q) it=PB_ALL().filter(x=>(mine(x.th)+" "+x.th+" "+x.my).toLowerCase().includes(q));
+  if(!it.length) return `<div class="card center mute">${PB.mod==="fav"&&!q?"ยังไม่มีประโยคที่บันทึก กด ☆ ข้างประโยคเพื่อเก็บไว้ที่นี่ · <span class='my'>☆ ကို နှိပ်ပြီး သိမ်းပါ</span>":"ไม่พบประโยค · <span class='my'>မတွေ့ပါ</span>"}</div>`;
+  const by={}; it.forEach(x=>(by[x.d]=by[x.d]||[]).push(x));
+  return Object.entries(by).map(([d,xs])=>{ const L=LESSONS[d];
+    return `<div class="card pbcard"><div class="pbh"><span class="pbd">${d}</span><div class="grow"><div style="font-weight:700">${L.title.th}${S.done[d]?` <span class="pbok">✓</span>`:""}</div><div class="my small">${L.title.my}</div></div></div>
+      ${xs.map(x=>{ const th=x.who==="me"?mine(x.th):x.th, k=PB_ALL().indexOf(x);
+        return `<div class="pbr" onclick='say(${JSON.stringify(th)})'><div class="pbw">${pbWho(x.who)}</div>
+          <div class="grow"><div class="th pbt">${esc(th)}</div><div class="my small">${esc(x.my)}</div></div>
+          <button class="pbb" aria-label="star" onclick="event.stopPropagation();pbFav(${k})">${icon(fav.has(x.th)?"star":"staro")}</button>
+          <button class="pbb" aria-label="show big" onclick="event.stopPropagation();pbBig(${k})">${icon("expand")}</button></div>`; }).join("")}</div>`; }).join("");
+}
+function viewPhrases(){
+  const fav=(S.fav||[]).length, chip=(v,l)=>`<button class="${PB.mod===v?"on":""}" onclick="pbMod(${JSON.stringify(v)})">${l}</button>`;
+  return `<div class="h2">${UI.phrases[0]} <span class="mute small">${UI.phrases[1]}</span></div>
+   <div class="mute small" style="margin:-2px 0 8px"><span class="my">နှိပ်ရင် အသံထွက်မယ်၊ ⤢ နှိပ်ရင် စာလုံးကြီးနဲ့ ပြမယ်</span> · แตะประโยคเพื่อฟัง แตะ ⤢ เพื่อขยายให้คนไทยอ่าน</div>
+   <div class="pbsearch">${icon("search")}<input type="text" id="pbq" placeholder="ค้นหา · ရှာရန်" value="${esc(PB.q)}" oninput="PB.q=this.value;document.getElementById('pbl').innerHTML=pbList()"></div>
+   <div class="pbchips">${chip(0,"ทั้งหมด")}${MODULES.map(m=>chip(m.n,`<span class="my">${m.my}</span>`)).join("")}${chip("fav",`⭐ ${fav}`)}</div>
+   <div id="pbl">${pbList()}</div>`;
+}
+window.pbMod = m => { PB.mod=m; PB.q=""; render(); };
+window.pbFav = k => { const x=PB_ALL()[k]; S.fav=S.fav||[]; const i=S.fav.indexOf(x.th); if(i<0){ S.fav.push(x.th); toast("บันทึกแล้ว ⭐ · သိမ်းပြီး"); } else S.fav.splice(i,1); save();
+  document.getElementById("pbl").innerHTML=pbList(); const c=document.querySelector(".pbchips button:last-child"); if(c) c.textContent="⭐ "+S.fav.length; };
+window.pbBig = k => { const x=PB_ALL()[k], th=x.who==="me"?mine(x.th):x.th; const d=document.createElement("div"); d.className="pbbig";
+  d.innerHTML=`<button class="x" onclick="this.parentNode.remove();stopAudio()" aria-label="close">${icon("x")}</button>
+    <div class="grow pbbig-in"><div class="th pbbig-th">${esc(th)}</div><div class="my pbbig-my">${esc(x.my)}</div></div>
+    <div class="audio">${sayBtn(th)}${sayBtn(th,"slow")}</div>`;
+  document.body.appendChild(d); say(th); };
 
 function resultCode(){
   const parts=[`EMP:${S.code||"-"}`, `XP:${S.xp}`, `ST:${streak()}`, `DAYS:${S.days.length}`];
@@ -966,39 +1073,45 @@ function resultCode(){
   parts.push(`M:${Object.keys(S.missions).length}`, `D:${today()}`);
   return parts.join("|");
 }
+const REVIEWER = /[?&]review\b/.test(location.search) || localStorage.getItem("ttbw_reviewer")==="1";
+if(/[?&]review\b/.test(location.search)) try{ localStorage.setItem("ttbw_reviewer","1"); }catch(e){}
+function syncLine(){
+  if(!CLOUD) return "";
+  const st = S.pend?["⏳","รอส่งข้อมูลสมัคร (ส่งเองเมื่อออนไลน์)"]:!S.token?["⚠️","ยังไม่เชื่อมระบบ: ออกจากเครื่องนี้แล้วเข้าใหม่ด้วย PIN"]:S.dirty?["⏳","รอส่งผลการเรียน (ส่งเองเมื่อมีอินเทอร์เน็ต)"]:["☁️","ส่งผลการเรียนให้ HR แล้ว"+(S.syncedAt?" · "+new Date(S.syncedAt).toLocaleString("th-TH",{dateStyle:"short",timeStyle:"short"}):"")];
+  return `<div class="mute small" style="margin-top:10px">${st[0]} ${st[1]}</div>`;
+}
 function viewProfile(){
   return `<div class="h2">${UI.profile[0]} <span class="mute small">${UI.profile[1]}</span></div>
    <div class="card"><div class="row"><div style="font-size:48px">${S.avatar||"🙂"}</div>
      <div class="grow"><div class="h2" style="margin:0">${esc(S.name||"-")}</div><div class="mute">รหัส ${esc(S.code||"-")} · ${P()}</div></div></div>
      <div class="row" style="margin-top:12px;gap:16px"><div>💎 ${S.xp} XP</div><div>🏆 ${UI.level[0]} ${level()}</div><div>🔥 ${streak()}</div></div>
-     <div style="margin-top:12px"><button class="btn ghost" onclick="logout()">${icon("logout")} <span class="my">ဒီဖုန်းက ထွက်မယ်</span> / ออกจากเครื่องนี้ (ย้ายไปเครื่องใหม่)</button></div></div>
-   ${CLOUD?`<div class="card"><div class="my">မှတ်တမ်း သိမ်းဆည်းမှု</div><div class="mute small">การบันทึกข้อมูล</div>
-     <div style="margin-top:8px">${S.pend?"⏳ รอส่งข้อมูลสมัครเข้าระบบ (จะส่งเองเมื่อออนไลน์)":!S.token?"⚠️ ยังไม่ได้เชื่อมระบบ (ออกจากระบบแล้วเข้าใหม่ด้วย PIN)":S.dirty?"⏳ รอซิงก์ (จะส่งเมื่อมีอินเทอร์เน็ต)":S.syncedAt?"☁️ ซิงก์แล้ว "+new Date(S.syncedAt).toLocaleString("th-TH",{dateStyle:"short",timeStyle:"short"}):"☁️ เชื่อมระบบแล้ว"}</div>
-     <div class="mute small" style="margin-top:4px">เปลี่ยนเครื่องได้: กด "เข้าสู่ระบบ" แล้วใส่รหัสพนักงาน + PIN</div>
-     <button class="btn ghost" style="margin-top:10px" onclick="cloudSync(true);toast('กำลังซิงก์…');setTimeout(render,1500)">${icon("refresh")} ซิงก์ตอนนี้</button></div>`:""}
+     ${syncLine()}</div>
+   ${progressCards()}
    <div class="card" style="${CLOUD?"display:none":""}"><div class="my">ဖုန်းအသစ်ကို ရွှေ့ရန်</div><div class="mute small">ย้ายเครื่อง: คัดลอกรหัสนี้ไปวางในเครื่องใหม่ (หน้าแรก > ย้ายจากเครื่องเก่า) ใช้ PIN เดิม</div>
      <button class="btn ghost" style="margin-top:10px" onclick="copyXfer()">📲 คัดลอกรหัสย้ายเครื่อง</button>
      <div id="xf" style="display:none;font-family:monospace;font-size:11px;background:var(--bg);padding:8px;border-radius:8px;margin-top:8px;word-break:break-all;user-select:all"></div></div>
    <div class="card" style="${CLOUD?"display:none":""}"><div class="my">HR ကို ရလဒ်ပို့ရန်</div><div class="mute small">กดปุ่ม ระบบจะคัดลอกรหัสผลการเรียน แล้วเปิดแบบฟอร์ม ให้วางรหัสในช่องแรก</div>
      <div style="font-family:monospace;font-size:12px;background:var(--bg);padding:8px;border-radius:8px;margin:8px 0;word-break:break-all">${esc(resultCode())}</div>
      <button class="btn" onclick="sendHR()">📋 1. ကူးယူ / คัดลอกรหัส</button>
-     ${CONFIG.FORMS_URL?`<a class="btn amber" style="margin-top:12px;text-decoration:none" href="${esc(CONFIG.FORMS_URL)}" target="_blank" rel="noopener">📤 2. ${UI.send[0]}</a>`:`<div class="mute small" style="margin-top:8px">ลิงก์แบบฟอร์มจะแสดงที่นี่เมื่อ HR ใส่ลิงก์ Microsoft Forms</div>`}</div>
-   <div class="card"><div class="my">အသံ</div><div class="mute small">เสียงที่ใช้ในบทเรียน</div>
-     ${(()=>{const a=audioStatus(); return `<div class="small" style="margin:8px 0">เสียงไทยในเครื่อง: <b>${a.voice?esc(a.voice):"ไม่พบ"}</b> ${a.good?"✅ เป็นเสียงธรรมชาติ":a.voice?"(เสียงพื้นฐาน)":""}<br>ตอนนี้ใช้: <b>${a.using==="device"?"เสียงของเครื่อง":"ไฟล์เสียง AI"}</b></div>`;})()}
-     <div class="seg">${[["auto","อัตโนมัติ"],["device","เสียงเครื่อง"],["ai","ไฟล์ AI"]].map(([k,l])=>`<button class="opt ${voiceMode()===k?"sel":""}" style="min-height:48px;padding:8px 4px" onclick="setVoice('${k}')">${l}</button>`).join("")}</div>
-     <button class="btn ghost" style="margin-top:10px" onclick="say('สวัสดี${P()} วันนี้เป็นไงบ้าง')">🔊 ทดสอบ / စမ်းကြည့်</button>
-     <details class="small" style="margin-top:10px"><summary>อยากได้เสียงที่เป็นธรรมชาติขึ้น</summary>
-       <p>คอมพิวเตอร์: เปิดเว็บด้วย <b>Microsoft Edge</b> จะได้เสียง Premwadee/Niwat (Natural) ฟรี</p>
-       <p>Android: ตั้งค่า > ระบบ > ภาษา > เอาต์พุตการอ่านออกเสียง > เลือก Google > ติดตั้งเสียงภาษาไทย</p>
-       <p>iPhone: ตั้งค่า > การช่วยการเข้าถึง > เนื้อหาที่พูด > เสียง > ไทย > ดาวน์โหลดเสียงแบบ "ปรับปรุง" (Enhanced)</p>
-       <p>ตรวจว่าไม่ได้ปิดเสียงเครื่องหรือเปิดโหมดเงียบ</p></details></div>
-   <div class="card"><div class="mute small">ตั้งค่า</div>
+     ${CONFIG.FORMS_URL?`<a class="btn amber" style="margin-top:12px;text-decoration:none" href="${esc(CONFIG.FORMS_URL)}" target="_blank" rel="noopener">📤 2. ${UI.send[0]}</a>`:""}</div>
+   <div class="card"><div class="my">ကျား / မ</div><div class="mute small">ใช้คำลงท้ายแบบไหน</div>
      <div class="seg" style="margin-top:8px">
        <button class="opt ${S.gender==="m"?"sel":""}" onclick="setG('m')">👨 ครับ</button>
        <button class="opt ${S.gender==="f"?"sel":""}" onclick="setG('f')">👩 ค่ะ</button></div>
-     <div style="margin-top:12px"><button class="btn ghost" onclick="go('review')">🔍 หน้าตรวจภาษา (สำหรับล่าม/HR)</button></div>
-     <div style="margin-top:12px"><button class="btn ghost" onclick="resetAll()">🗑️ ลบบัญชีนี้ออกจากเครื่อง</button></div>
-     <div class="mute small center" style="margin-top:10px">v${CONFIG.VERSION}</div></div>`;
+     <div style="margin-top:12px"><button class="btn ghost" onclick="logout()">${icon("logout")} <span class="my">ထွက်မယ်</span> / ออกจากระบบ</button></div></div>
+   <details class="card adv"><summary><span class="my">အခြား ဆက်တင်</span> · <span class="mute">ตั้งค่าเพิ่มเติม</span></summary>
+     <div style="margin-top:12px"><div class="my">အသံ</div><div class="mute small">เสียงที่ใช้ในบทเรียน (ปกติใช้ "อัตโนมัติ")</div>
+     ${(()=>{const a=audioStatus(); return `<div class="small" style="margin:8px 0">เสียงไทยในเครื่อง: <b>${a.voice?esc(a.voice):"ไม่พบ"}</b> ${a.good?"✅":""}<br>ตอนนี้ใช้: <b>${a.using==="device"?"เสียงของเครื่อง":"ไฟล์เสียง AI"}</b></div>`;})()}
+     <div class="seg">${[["auto","อัตโนมัติ"],["device","เสียงเครื่อง"],["ai","ไฟล์ AI"]].map(([k,l])=>`<button class="opt ${voiceMode()===k?"sel":""}" style="min-height:48px;padding:8px 4px" onclick="setVoice('${k}')">${l}</button>`).join("")}</div>
+     <button class="btn ghost" style="margin-top:10px" onclick="say('สวัสดี${P()} วันนี้เป็นไงบ้าง')">🔊 ทดสอบ / စမ်းကြည့်</button>
+     <details class="small" style="margin-top:10px"><summary>ไม่มีเสียง ทำอย่างไร</summary>
+       <p>ตรวจว่าไม่ได้ปิดเสียงเครื่อง แล้วลองกดปุ่ม "ไฟล์ AI" ด้านบน</p>
+       <p>Android: ตั้งค่า > ระบบ > ภาษา > เอาต์พุตการอ่านออกเสียง > เลือก Google > ติดตั้งเสียงภาษาไทย</p>
+       <p>iPhone: ตั้งค่า > การช่วยการเข้าถึง > เนื้อหาที่พูด > เสียง > ไทย</p></details></div>
+     ${CLOUD?`<button class="btn ghost" style="margin-top:14px" onclick="cloudSync(true);toast('กำลังส่งข้อมูล…');setTimeout(render,1500)">${icon("refresh")} ส่งผลการเรียนตอนนี้</button>`:""}
+     ${REVIEWER?`<button class="btn ghost" style="margin-top:12px" onclick="go('review')">🔍 หน้าตรวจภาษา (สำหรับล่าม/HR)</button>`:""}
+     <button class="btn ghost" style="margin-top:12px" onclick="resetAll()">🗑️ ลบบัญชีนี้ออกจากเครื่อง</button>
+     <div class="mute small center" style="margin-top:10px">Pood Pen v${CONFIG.VERSION}</div></details>`;
 }
 window.setG = g => { S.gender=g; save(); render(); };
 window.setVoice = m => { S.voiceMode=m; save(); render(); setTimeout(()=>say("สวัสดี"+P()),100); };
@@ -1067,6 +1180,7 @@ window.copyReview = async () => {
 /* ---------------- Lesson player ---------------- */
 let LP=null;
 window.openLesson = d => {
+  if(!T().pre && !Object.keys(S.done).length) return openTest("pre");
   const L=LESSONS[d]; const steps=[];
   steps.push({k:"intro"});
   L.vocab.forEach((v,i)=>steps.push({k:"vocab",i}));
@@ -1090,14 +1204,60 @@ function recallItems(d){
     out.push({k:"q",q:{type:"pick",say:v.th,opts:opts.map(o=>({e:o.e,l:o.th})),a:opts.indexOf(v)},phase:"recall"}); }
   return out;
 }
+/* ---------- mistakes come back: a small Leitner box ----------
+   A wrong answer is saved with the question. It comes back in "ฝึกข้อที่เคยผิด" the same day,
+   then after 1, 3 and 7 days each time it is answered right. After that it is learned and leaves the box. */
+const MISS_GAP=[0,1,3,7];
+const addDays=(n)=>{ const d=new Date(); d.setDate(d.getDate()+n); return ymd(d); };
+function missKey(q){ if(!q||q.type==="speak"||q.type==="particle") return "";
+  return q.type+"|"+(q.type==="order"?q.answer:q.say)+"|"+(q.type==="reply"?q.opts[q.a]:q.type==="pick"?q.opts[q.a].l:""); }
+function noteAnswer(q, ok, d, st){ if(LP&&LP.test) return; const k=missKey(q); if(!k) return; S.miss=S.miss||{}; const m=S.miss[k];
+  if(!ok){ S.miss[k]={q, d:d||(m&&m.d)||null, box:0, due:today(), n:((m&&m.n)||0)+1}; }
+  else if(m && m.due<=today() && !st.retry){ m.box++; if(m.box>=MISS_GAP.length) delete S.miss[k]; else m.due=addDays(MISS_GAP[m.box]); }
+  save(); }
+const dueMisses = () => Object.entries(S.miss||{}).filter(([k,m])=>m.due<=today()).sort((a,b)=>a[1].due.localeCompare(b[1].due)||b[1].n-a[1].n);
 window.openReview = () => {
+  const due=dueMisses().slice(0,8).map(([k,m])=>({k:"q",q:m.q,phase:"review",mk:k,from:m.d}));
   const pool=[]; Object.keys(S.done).forEach(d=>LESSONS[d].vocab.forEach(v=>pool.push(v)));
-  const pick=shuffle(pool).slice(0,5);
-  const qs=pick.map(v=>{ const others=shuffle(pool.filter(x=>x!==v)).slice(0,2); const opts=shuffle([v,...others]);
-    return {type:"pick", say:v.th, opts:opts.map(o=>({e:o.e,l:o.th})), a:opts.indexOf(v)}; });
-  LP={d:null,L:{title:{th:"ทบทวน",my:"ပြန်နွှေး"}},steps:[...qs.map(q=>({k:"q",q,phase:"review"})),{k:"end"}],i:0,score:0,total:qs.length,answered:false,review:true,combo:0,left(){ return this.steps.slice(this.i).filter(x=>x.retry).length; }};
+  const fill=Math.max(0,5-due.length), pick=shuffle(pool).slice(0,fill);
+  const qs=pick.map(v=>{ const others=shuffle(pool.filter(x=>x.th!==v.th&&x.e!==v.e)).slice(0,2); const opts=shuffle([v,...others]);
+    return {k:"q",phase:"review",q:{type:"pick", say:v.th, opts:opts.map(o=>({e:o.e,l:o.th})), a:opts.indexOf(v)}}; });
+  const steps=[...due,...qs];
+  LP={d:null,L:{title:{th:"ทบทวน",my:"ပြန်နွှေး"}},steps:[...steps,{k:"end"}],i:0,score:0,total:steps.length,answered:false,review:true,combo:0,left(){ return this.steps.slice(this.i).filter(x=>x.retry).length; }};
   drawStep();
 };
+
+/* ---------- pre-test and post-test (same 10 questions) ----------
+   Day 1 before the first lesson, and again after lesson 30 (or 4 weeks later).
+   HR compares the two scores to see real progress. "ไม่รู้" counts as wrong, so nobody has to guess. */
+const TEST_DAYS=[[1,"pick"],[4,"pick"],[6,"pick"],[2,"reply"],[9,"pick"],[8,"reply"],[18,"pick"],[21,"reply"],[28,"pick"],[23,"reply"]];
+function testQs(){ return TEST_DAYS.map(([d,ty])=>{ const L=LESSONS[d]; return L&&[...L.quiz,...L.practice].find(q=>q.type===ty); }).filter(Boolean); }
+const T = () => (S.tests=S.tests||{});
+function postTestDue(){ const t=T(); if(!t.pre||t.post) return false;
+  return Object.keys(S.done).length>=Object.keys(LESSONS).length || (Date.now()-new Date(t.pre.date).getTime())/864e5>=28; }
+window.openTest = kind => {
+  const qs=testQs();
+  LP={d:null,test:kind,L:{title:{th:"",my:""}},steps:[{k:"tintro"},...qs.map((q,i)=>({k:"q",q,phase:"test",ti:i})),{k:"end"}],i:0,score:0,total:qs.length,ans:[],answered:false,combo:0,left(){ return 0; }};
+  drawStep();
+};
+window.testAnswer = skip => { const st=LP.steps[LP.i]; const ok=!skip && LP.sel===st.q.a; LP.ans[st.ti]=ok?1:0; if(ok) LP.score++; nextStep(); };
+function finishTest(){
+  const {test,score,total,ans}=LP; const t=T(); const first=!t[test];
+  t[test]={score,total,date:today(),ans}; if(first) addXP(10); save(); cloudSync(true); setTimeout(()=>{ confetti(); sfx(true); },150);
+  const pre=t.pre, gain=test==="post"&&pre?score-pre.score:null;
+  document.querySelector(".player").innerHTML=`<div class="pbody center" style="padding-top:40px">
+    <div style="display:flex;justify-content:center">${mascot("cheer",130)}</div>
+    <div class="h2 my">${test==="post"?"ပြီးပါပြီ! အရမ်းတော်တယ်":"ကျေးဇူးတင်ပါတယ်!"}</div><div class="mute">${test==="post"?"ทำแบบทดสอบหลังเรียนเสร็จแล้ว":"ขอบคุณ ต่อไปเริ่มบทเรียนแรกกันเลย"}</div>
+    <div class="card"><div class="row" style="justify-content:space-around">
+      ${pre&&test==="post"?`<div><div style="font-size:28px;font-weight:700">${pre.score}/${pre.total}</div><div class="mute small">ก่อนเรียน</div></div>`:""}
+      <div><div style="font-size:28px;font-weight:700">${score}/${total}</div><div class="mute small">${test==="post"?"หลังเรียน":"คะแนนวันนี้"}</div></div>
+      ${gain!=null?`<div><div style="font-size:28px;font-weight:700;color:var(--green)">${gain>=0?"+":""}${gain}</div><div class="mute small">ข้อที่เก่งขึ้น</div></div>`:first?`<div><div style="font-size:28px;font-weight:700;color:var(--green)">+10</div><div class="small">XP</div></div>`:""}
+    </div></div></div>
+    <div class="pfoot"><button class="btn" onclick="closePlayer()">${UI.cont[0]} / ${UI.cont[1]}</button></div>`;
+}
+function testSummary(){ const t=T(); if(!t.pre) return "";
+  return `<div class="row small" style="margin-top:10px;gap:14px"><div>📝 ก่อนเรียน <b>${t.pre.score}/${t.pre.total}</b></div>${t.post?`<div>🎓 หลังเรียน <b>${t.post.score}/${t.post.total}</b></div>`:""}</div>`; }
+
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
 function drawStep(){
@@ -1138,8 +1298,16 @@ function drawStep(){
        <div class="bubble"><div class="who my">${WHO[x.who][0]} · ${WHO[x.who][1]}</div><div class="th" style="font-weight:600">${x.th}</div><div class="my small">${x.my}</div></div></div>`).join("")}</div>`;
     setTimeout(()=>dlgPlay(),450);
   }
+  else if(st.k==="tintro"){
+    const post=LP.test==="post";
+    body=`<div style="display:flex;justify-content:center;margin-top:24px">${mascot("think",120)}</div>
+      <div class="card center"><div class="h2 my">${UI[post?"posttest":"pretest"][0]}</div><div class="mute">${UI[post?"posttest":"pretest"][1]} · ${LP.total} ข้อ · 2 นาที</div></div>
+      <div class="card"><div class="my">${post?"သင်ခန်းစာ အစတုန်းက စစ်ခဲ့တဲ့ မေးခွန်းတွေ ပြန်ဖြေမယ်။ ဘယ်လောက် တိုးတက်လာလဲ ကြည့်ရအောင်":"မသိသေးလည်း ရပါတယ်။ အမှတ်က အဆင့်သတ်မှတ်ဖို့ မဟုတ်ပါ၊ သင်ခန်းစာ ပြီးရင် ဘယ်လောက် တိုးတက်လာလဲ သိဖို့ပါ"}</div>
+        <div class="mute small" style="margin-top:6px">${post?"ตอบคำถามชุดเดียวกับวันแรก เพื่อดูว่าเก่งขึ้นแค่ไหน":"ยังไม่รู้ก็ไม่เป็นไร คะแนนนี้ไม่ใช่การประเมินงาน ใช้เทียบว่าเรียนจบแล้วเก่งขึ้นแค่ไหน ถ้าไม่รู้ให้กด \"ไม่รู้\" ไม่ต้องเดา"}</div></div>`;
+    foot=`<button class="btn" onclick="nextStep()">${icon("play")} ${UI.start[0]} / ${UI.start[1]}</button>`;
+  }
   else if(st.k==="q"){ ({body,foot}=drawQ(st)); }
-  else if(st.k==="end"){ return finishLesson(); }
+  else if(st.k==="end"){ return LP.test?finishTest():finishLesson(); }
   const pct=Math.round(i/(steps.length-1)*100);
   let pl=document.querySelector(".player"); if(!pl){ pl=document.createElement("div"); pl.className="player"; document.body.appendChild(pl); }
   pl.innerHTML=`<div class="ptop"><button class="x" onclick="closePlayer()" aria-label="close">${icon("x")}</button><div class="bar grow glow"><i style="width:${pct}%"></i></div>
@@ -1150,19 +1318,19 @@ function drawStep(){
 window.closePlayer=()=>{ if(LP&&LP.dlg) LP.dlg.tok++; document.querySelector(".player")?.remove(); stopAudio(); LP=null; render(); };
 
 /* wrong answers come back at the end of the lesson until they are answered correctly */
-function requeue(st){ const copy=Object.assign({},st,{retry:true}); const end=LP.steps.length-1; LP.steps.splice(end,0,copy); }
+function requeue(st){ const copy=Object.assign({},st,{retry:true,ord:null}); const end=LP.steps.length-1; LP.steps.splice(end,0,copy); }
 
 function drawQ(st){
-  const q=st.q; const head = st.phase==="quiz"?t1("quiz"):st.phase==="review"?t1("review"):st.phase==="recall"?`🔁 ${t1("recall")}${st.from?` · วันที่ ${st.from}`:""}`:t1("practice");
+  const q=st.q; const head = st.phase==="test"?`${t1(LP.test==="post"?"posttest":"pretest")} ${LP.i}/${LP.total}`:st.mk?`🔁 ${t1("mistakes")}`:st.phase==="quiz"?t1("quiz"):st.phase==="review"?t1("review"):st.phase==="recall"?`🔁 ${t1("recall")}${st.from?` · วันที่ ${st.from}`:""}`:t1("practice");
   let body=`<div class="step-label">${head} ${st.retry?`<span class="retry">🔁 <span class="my">ထပ်ကြိုးစား</span> · ลองอีกครั้ง</span>`:""}</div>`,
       foot=`<button class="btn" id="chk" disabled onclick="checkQ()">${UI.check[0]} / ${UI.check[1]}</button>`;
   if(q.type==="pick"){
-    const s=mine(q.say); const order=st.retry?shuffle(q.opts.map((o,k)=>k)):q.opts.map((o,k)=>k);
+    const s=mine(q.say); const order=st.ord||(st.ord=shuffle(q.opts.map((o,k)=>k)));
     body+=`<div class="card center">${t("pick")}<div class="audio">${sayBtn(s)}${sayBtn(s,"slow")}</div></div>
      <div class="opts">${order.map(k=>{const o=q.opts[k]; return `<button class="opt" data-k="${k}" onclick="sel(${k})"><span class="e">${o.e}</span><span class="th">${o.l}</span></button>`;}).join("")}</div>`;
     setTimeout(()=>say(s),250);
   } else if(q.type==="reply"){
-    const order=st.retry?shuffle(q.opts.map((o,k)=>k)):q.opts.map((o,k)=>k);
+    const order=st.ord||(st.ord=shuffle(q.opts.map((o,k)=>k)));
     body+=`<div class="card"><div class="row">${sayBtn(q.say,"sm")}<div class="grow"><div class="my">${q.q.my}</div><div class="mute small">${q.q.th}</div></div></div></div>
      <div class="opts one">${order.map(k=>{const o=q.opts[k]; return `<div class="row"><button class="opt grow" data-k="${k}" onclick="sel(${k})"><span class="th" style="font-weight:600">${mine(o)}</span></button>${sayBtn(mine(o),"sm")}</div>`;}).join("")}</div>`;
     setTimeout(()=>say(q.say),250);
@@ -1187,6 +1355,8 @@ function drawQ(st){
     foot=`<button class="btn" id="spk" disabled onclick="speakNext()">${UI.cont[0]} / ${UI.cont[1]}</button>`;
     setTimeout(()=>say(s,true),250);
   }
+  if(st.phase==="test") foot=`<div class="row"><button class="btn ghost" style="width:auto;flex:none;padding:10px 18px" onclick="testAnswer(true)"><span class="my">မသိဘူး</span> · ไม่รู้</button>
+    <button class="btn grow" id="chk" disabled onclick="testAnswer()">${UI.next[0]} / ${UI.next[1]}</button></div>`;
   return {body,foot};
 }
 /* ---- speaking check: browser speech recognition (th-TH) ----
@@ -1273,6 +1443,7 @@ window.checkQ=()=>{
   LP.answered=true;
   if(ok && !st.retry && (st.phase==="quiz"||st.phase==="review")) LP.score++;
   if(ok){ LP.combo++; } else { LP.combo=0; requeue(st); }
+  noteAnswer(q, ok, LP.d||st.from, st);
   const f=document.getElementById("pfoot"); const pr=PRAISE[Math.floor(Math.random()*PRAISE.length)];
   f.className="pfoot sheet "+(ok?"ok":"bad");
   f.innerHTML=`<div class="row"><div class="sheet-ic">${icon(ok?"check":"x")}</div><div class="grow">
